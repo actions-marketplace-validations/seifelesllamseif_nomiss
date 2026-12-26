@@ -3,7 +3,7 @@ use crate::helpers::clock::now_ms;
 use crate::helpers::fs::own_temp;
 use crate::helpers::text::cut;
 use crate::log;
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value};
 use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};

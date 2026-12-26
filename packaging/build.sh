@@ -8,6 +8,12 @@ rustup target add "$1"
 rustup component add rust-src
 # A new Windows lacks half of the C runtime (VCRUNTIME140.dll) until some other program brings it: nomiss carries what it
 # uses of that half. The other, ucrt, is part of Windows since 10.
-case "$1" in *-msvc) export RUSTFLAGS="-Ctarget-feature=+crt-static -Clink-arg=/NODEFAULTLIB:libucrt.lib -Clink-arg=/DEFAULTLIB:ucrt.lib" ;; esac
+# For Linux the linker Rust brings, the same one everywhere: it packs the list of addresses to fill in at the start, and keeps
+# one of two functions that came out the same. Where a function keeps its frame, the tables for cleaning up after a crash say
+# so once, and not at each step in it.
+case "$1" in
+  *-msvc) export RUSTFLAGS="-Ctarget-feature=+crt-static -Clink-arg=/NODEFAULTLIB:libucrt.lib -Clink-arg=/DEFAULTLIB:ucrt.lib" ;;
+  *-musl) export RUSTFLAGS="-C linker=rust-lld -C link-arg=--pack-dyn-relocs=relr -C link-arg=--icf=all -C force-frame-pointers=yes" ;;
+esac
 RUSTC_BOOTSTRAP=1 cargo build --release --locked --target "$1" \
   -Zbuild-std=std,panic_unwind -Zbuild-std-features=panic-unwind,optimize_for_size

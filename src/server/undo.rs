@@ -4,7 +4,7 @@ use super::actions::Action;
 use super::watch::mark_own_write;
 use crate::helpers::clock::now_ms;
 use crate::helpers::fs::{whole, write_in};
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::{fs, io};

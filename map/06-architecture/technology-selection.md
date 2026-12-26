@@ -116,3 +116,4 @@ What would reopen this: the Windows program passing its size limit (2,324,992 of
 - Still holds: what a manifest lists is read with the patterns and the JSON reader there were; no library was added.
 - Still holds: some page checks wait until what they look for is there, one makes a panel grow as slowly as a slow computer does, one is new, and one style rule says the same another way; nothing it is made with changed.
 - Still holds: the page checks wait as long as the browser tool does by itself; nothing it is made with changed.
+- Still holds: `json!` is written here and Linux is linked by the linker Rust itself brings (03-product-definition/non-functional-requirements); no library was added.

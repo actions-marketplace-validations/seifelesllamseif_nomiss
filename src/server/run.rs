@@ -9,7 +9,7 @@ use crate::helpers::clock::now_ms;
 use crate::page::markdown::to_html;
 use crate::skills;
 use crate::store::Project;
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::collections::hash_map::RandomState;
 use std::fs;
 use std::hash::BuildHasher;

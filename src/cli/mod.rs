@@ -88,7 +88,7 @@ pub fn run(args: Vec<String>) -> i32 {
     if needs_map && !args.staged && !Project::has_map(&args.dir) {
         let (problem, fix) = crate::check::lost::no_map(&args.dir);
         if args.json {
-            println!("{}", serde_json::json!({ "error": problem, "fix": fix, "recovery": "agent" }));
+            println!("{}", json!({ "error": problem, "fix": fix, "recovery": "agent" }));
         } else {
             eprintln!("{problem}");
         }

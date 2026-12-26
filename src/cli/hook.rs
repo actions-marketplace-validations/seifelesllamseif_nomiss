@@ -8,7 +8,7 @@ use crate::helpers::path::user_home;
 use crate::server::{FROM_THE_MAP, run_by_an_agent};
 use crate::skills;
 use crate::store::{Blueprint, Project};
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::collections::BTreeSet;
 use std::io::{self, BufRead, BufReader, IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};

@@ -13,7 +13,7 @@ use crate::page::markdown::escape;
 use crate::page::{build, render};
 use crate::scan::{Found, QUESTIONS, scan};
 use crate::store::{Blueprint, Project, phase_of, project::me};
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::io::{self, Write};
 use std::net::TcpStream;
 use std::path::Path;

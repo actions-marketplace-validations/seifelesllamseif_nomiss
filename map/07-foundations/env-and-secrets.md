@@ -57,3 +57,4 @@ No `.env` files. nomiss needs no variable to run. The ones it or its installers 
 - Still holds: no variable or secret was added; git is asked for the name of the person as before, in one place now.
 - Still holds: no variable or secret was added.
 - Still holds: no variable or secret was added.
+- Still holds: only an import changed; no variable or secret was added.

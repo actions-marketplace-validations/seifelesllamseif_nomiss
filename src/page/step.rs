@@ -7,7 +7,7 @@ use crate::model::Document;
 use crate::model::step_file::{for_now, tasks};
 use crate::skills::{self, Skill};
 use crate::store::{Blueprint, Project};
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 const GUIDE_SECTIONS: [&str; 5] = ["Guidance", "Risks", "Deliverables", "Done when", "From experience"];

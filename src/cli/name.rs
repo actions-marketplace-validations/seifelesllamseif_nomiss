@@ -9,7 +9,7 @@
 //!   X          publish.twitter.com oembed       404 = free, 200 = taken
 // ponytail: public pages, not APIs; any of them can change. An odd answer is "unknown", never a guess, and free
 // always reads "looks free": only claiming it is sure.
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::process::{Command, Stdio};
 
 const BROWSER: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";

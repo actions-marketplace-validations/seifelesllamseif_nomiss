@@ -9,7 +9,7 @@ use crate::model::document::body;
 use crate::model::value::leading_int;
 use crate::store::blueprint::applies;
 use crate::store::{Blueprint, Project};
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value};
 
 pub fn build(blueprint: &Blueprint, project: Option<&Project>) -> Value {
     built(blueprint, project, false)

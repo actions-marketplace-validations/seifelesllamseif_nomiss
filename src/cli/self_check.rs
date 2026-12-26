@@ -1,7 +1,6 @@
 use crate::assets;
 use crate::helpers::path::user_home;
 use crate::install::{Channel, release};
-use serde_json::json;
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};

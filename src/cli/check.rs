@@ -1,7 +1,7 @@
 use crate::check::{LOOK_BACK, Report, check, fitting, in_commit, lost, release, staged_lost, step_of};
 use crate::helpers::text::cut;
 use crate::store::{Blueprint, Project};
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value};
 use std::io::Write;
 use std::path::Path;
 

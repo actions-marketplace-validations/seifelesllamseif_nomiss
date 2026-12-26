@@ -1,7 +1,7 @@
 use crate::helpers::fs::read;
 use crate::helpers::git;
 use crate::store::Project;
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 

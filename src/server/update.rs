@@ -5,7 +5,7 @@ use super::programs::find;
 use crate::assets;
 use crate::install::{Channel, Update, release};
 use crate::page::markdown::to_html;
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::env;
 use std::io::{self, Write};
 use std::net::TcpStream;

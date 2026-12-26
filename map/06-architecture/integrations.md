@@ -49,3 +49,4 @@ The code host's release tags and changelog, its author pictures on the map page 
 - Still holds: nothing here changed; a guest's page asks once more when an answer is lost in the tunnel.
 - Still holds: no service was added. The parts of the stack link to their own websites (`SITES` in ui/src/stack.tsx), which the browser opens when a person presses one and nomiss never asks. noguess keeps its link to a project until Unlink there; nomiss knows of none and only shows the way to it.
 - Still holds: no service was added. Languages are named by the browser itself (`Intl` in ui/src/languages.tsx), in their own words too, and what someone types is looked for in those. What is taken out of a guest's name as they come in changes nothing of what GitHub or Gravatar is asked for their picture.
+- Still holds: only imports changed; no service was added.

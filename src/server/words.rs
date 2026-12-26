@@ -5,7 +5,7 @@ use super::programs::{Program, found, model};
 use crate::helpers::fs::{append_in, own_temp, read};
 use crate::helpers::text::{collapse, cut};
 use crate::log;
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::collections::VecDeque;
 use std::io::{ErrorKind, Result as Io, Write};
 use std::net::TcpStream;

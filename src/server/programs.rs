@@ -377,7 +377,6 @@ pub fn questions(text: &str) -> (String, Vec<Question>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
     #[test]
     fn an_agent_is_understood_whichever_program_it_is() {
