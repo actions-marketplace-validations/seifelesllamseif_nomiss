@@ -93,3 +93,4 @@ What would reopen this: a second program that needs some of the parts, or a feat
 - Still holds: what nobody knows is read in one place (`unsure` in src/store/project.rs) by the check, the scan and the page, what the project is among it, and a guest's name is judged and cleaned in one (`join` in src/server/share.rs); no part was added.
 - Still holds: what `forgot` and the two searches gained stays in the files they had, and the patterns share one function in src/helpers/pattern.rs. The page gained no part: one style rule says the same another way, and Nod leaves a panel that has grown up to the end of the window.
 - Still holds: whether a step follows a file is asked in one place (`follows` in src/check/mod.rs) for a commit and for the end of a piece of work; no part was added.
+- Still holds: how a wire on the map is drawn changed in the one file noguess has too (ui/src/ties.ts); no part was added.
