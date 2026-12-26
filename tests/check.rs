@@ -343,6 +343,13 @@ fn a_done_step_comes_back_when_its_code_changes() {
     std::fs::remove_file(project.join("src/jobs.ts")).unwrap(); // deleting the code is a change too
     write("src/search.ts", "b");
     write("map/08-implementation/search.md", &done("- src/search.ts\n- still holds after the rename")); // changed together with its code
+    git(&["add", "-A"]);
+    // The commit hook names the steps `check` will: idea names a folder in its Evidence, which is not followed.
+    assert_eq!(sorted(nomiss::check::staged(&Project::load(&project), &nomiss::check::in_commit(&project))), [
+        "08-implementation/api: src/api/two.ts",
+        "08-implementation/auth: src/roles.ts",
+        "08-implementation/jobs: src/jobs.ts",
+    ]);
     commit("roles, a route, deps, drop jobs");
     write("src/roles.ts", "c");
     commit("more roles");

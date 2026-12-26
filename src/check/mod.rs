@@ -242,6 +242,11 @@ fn followed(project: &Project) -> Vec<(String, Vec<String>, bool)> {
         .collect()
 }
 
+/// Whether a step follows this file. In a folder only where its `watch` names that, as in `changed`; the map is the record, not the code.
+fn follows((_, paths, watched): &(String, Vec<String>, bool), file: &str) -> bool {
+    !file.starts_with("map/") && paths.iter().map(|p| changed::normal(p)).any(|p| file == p || *watched && changed::under(file, p))
+}
+
 /// The files a commit takes in, relative to the project.
 pub fn in_commit(dir: &Path) -> Vec<String> {
     git::output(dir, &["diff", "--cached", "--name-only", "--no-renames", "--relative"]).unwrap_or_default().lines().map(str::to_string).collect()
@@ -263,16 +268,16 @@ pub fn staged_lost(blueprint: &Blueprint, project: &Project, files: &[String]) -
 /// For the commit hook: done steps whose files this commit changes while their step file is not in it, as
 /// "id: file, file".
 pub fn staged(project: &Project, files: &[String]) -> Vec<String> {
-    followed(project).into_iter().filter(|(id, _, _)| !files.contains(&format!("map/{id}.md"))).filter_map(|(id, paths, _)| {
-        let hit: Vec<&str> = files.iter().filter(|f| !f.starts_with("map/") && paths.iter().any(|p| changed::under(f, changed::normal(p)))).map(String::as_str).collect();
-        (!hit.is_empty()).then(|| format!("{id}: {}", hit.join(", ")))
+    followed(project).into_iter().filter(|(id, _, _)| !files.contains(&format!("map/{id}.md"))).filter_map(|step| {
+        let hit: Vec<&str> = files.iter().map(String::as_str).filter(|f| follows(&step, f)).collect();
+        (!hit.is_empty()).then(|| format!("{}: {}", step.0, hit.join(", ")))
     }).collect()
 }
 
-/// What is not committed yet, relative to the project.
+/// What is not committed yet, relative to the project. A file that moved is its old name gone too, as in `changed`.
 pub fn uncommitted(dir: &Path) -> BTreeSet<String> {
     let git = |args: &[&str]| git::output(dir, args).unwrap_or_default();
-    git(&["diff", "--name-only", "--relative", "HEAD"]).lines().chain(git(&["ls-files", "--others", "--exclude-standard"]).lines()).map(str::to_string).collect()
+    git(&["diff", "--name-only", "--no-renames", "--relative", "HEAD"]).lines().chain(git(&["ls-files", "--others", "--exclude-standard"]).lines()).map(str::to_string).collect()
 }
 
 /// How many lines of one kind an agent is told in full when it finishes.
@@ -288,12 +293,12 @@ pub fn behind_on(project: &Project, report: &Report, since: Option<std::time::Sy
     let open = uncommitted(&project.dir);
     let mut files = open.clone();
     if let Some(start) = since.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()) {
-        let log = git::output(&project.dir, &["log", &format!("--since=@{}", start.as_secs()), "--format=", "--name-only", "--relative", "HEAD"]).unwrap_or_default();
+        let log = git::output(&project.dir, &["log", &format!("--since=@{}", start.as_secs()), "--format=", "--name-only", "--no-renames", "--relative", "HEAD"]).unwrap_or_default();
         files.extend(log.lines().filter(|l| !l.is_empty()).map(str::to_string));
     }
     let followed = followed(project);
     let wrote = |id: &str| files.contains(&format!("map/{id}.md"));
-    let moved = |id: &str, files: &BTreeSet<String>| followed.iter().any(|(step, paths, _)| step == id && files.iter().any(|f| !f.starts_with("map/") && paths.iter().any(|p| changed::under(f, changed::normal(p)))));
+    let moved = |id: &str, files: &BTreeSet<String>| followed.iter().any(|step| step.0 == id && files.iter().any(|f| follows(step, f)));
     let mut out: Vec<String> = report.invalid.iter().filter(|entry| files.iter().any(|f| entry.starts_with(&format!("{f}: "))))
         .chain(report.gaps.iter().filter(|entry| wrote(step_of(entry)) || files.contains("map/MAP.md") && step_of(entry) == "MAP")).map(|entry| format!("- {entry}")).collect();
     // A map written in one go has a line for every step; the worst come first, and the rest is `check`'s to list.

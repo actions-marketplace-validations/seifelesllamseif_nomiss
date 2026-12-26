@@ -102,6 +102,14 @@ fn done_says_what_the_map_still_lacks_for_this_work_and_nothing_else() {
     fs::write(dir.join("src/routes.js"), "b").unwrap();
     let (_, said) = nomiss(&dir, &["working", "--done", "--as", "main"]);
     assert!(said.contains("08-implementation/routes: Every route checks its input"), "{said}");
+    // A file that moved is not where the step says it is, before that is committed and after.
+    git(&dir, &["checkout", "-q", "src/routes.js"]);
+    git(&dir, &["mv", "src/routes.js", "src/ways.js"]);
+    for commit in [false, true] {
+        if commit { git(&dir, &["commit", "-q", "-m", "moved"]); }
+        let (_, said) = nomiss(&dir, &["working", "--done", "--as", "main"]);
+        assert!(said.contains("08-implementation/routes: Every route checks its input"), "committed: {commit}, {said}");
+    }
     // A clone has no hooks: git does not copy them.
     fs::remove_file(dir.join(".git/hooks/pre-commit")).unwrap();
     assert!(nomiss(&dir, &["working", "--done", "--as", "main"]).1.contains("run nomiss init"));

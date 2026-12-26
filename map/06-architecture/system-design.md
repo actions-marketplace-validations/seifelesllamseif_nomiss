@@ -53,3 +53,4 @@ Text in the repository changes in the same commit as the code, and GitHub draws 
 - Still holds: no part and no connection was added; `forgot` reads the files it read and the page searches the data it has.
 - Still holds: only the page's own looks and the words of two skills changed; no part and no connection was added.
 - Still holds: only imports changed; no part and no connection was added.
+- Still holds: only which steps a commit names and the size limit changed; no part and no connection was added.

@@ -65,6 +65,6 @@ Nothing to run means nothing to pay for, patch or wake up for. A handful of sett
 - Still holds: the launcher npm installs hands its process over to the program now (packaging/npm/nomiss/bin/nomiss.js); what is published, where and by what is the same.
 - Still holds: that launcher looks first whether the file may be run; what is published, where and by what is the same.
 - Still holds: a CI job ends after 20 minutes at the latest now; a push and a release wait for the same jobs as before.
-- Still holds: the size limit, in CI and in CONTRIBUTING.md, is 2.37 MB now (03-product-definition/non-functional-requirements).
+- Still holds: the size limit, in CI and in CONTRIBUTING.md, is 2.3 MB now (03-product-definition/non-functional-requirements).
 - Still holds: only the words of the `forgot` skill in packaging/plugin changed; what is published, where and by what is the same.
 - Still holds: only how packaging/build.sh links the two programs for Linux changed; what is published, where and by what is the same.

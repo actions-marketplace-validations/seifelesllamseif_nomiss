@@ -34,6 +34,7 @@ checks for updates, and each release on GitHub carries its section.
 - **The skill can be added from skills.sh.** `npx skills add seifelesllamseif/nomiss` left it out over one colon. It takes it now, and the skill says how to get nomiss where it is missing.
 - **Installed is not the same as on.** When a `package.json` lists a well-known tool for errors, analytics, rate limits or webhooks and no code uses it, `nomiss forgot` says so, by its name.
 - **Ask the way people ask.** "Do we have analytics?", "is the stack stable?", "set up CI" or "users can't log in" now leads an agent to the step it is about, and the search on the map finds what was decided, such as the name of a tool, not only titles. Technology selection is called Technology stack now, and Event tracking Analytics events.
+- **Reminded only of the steps that matter.** A step whose evidence names a whole folder was brought up at every commit that changed a file in it, and as an agent finished, though `nomiss check` does not follow that folder. Now neither does. A file you moved counts as one the agent changed.
 
 ## 0.3.3 (2026-12-25)
 
