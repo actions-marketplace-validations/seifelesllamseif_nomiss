@@ -8,6 +8,8 @@ import { usePrefs } from "@/prefs"
  * With round corners, as Settings says, `soft` bends every corner of the same drawing, and index.css rounds the ends of both.
  */
 type Props = React.SVGProps<SVGSVGElement>
+/** The tick of languages.tsx, a file that noguess has too: it draws this sign itself. */
+export { Check } from "lucide-react"
 export type Icon = React.ComponentType<{ className?: string; strokeWidth?: number; "aria-hidden"?: boolean }>
 const drawn = (parts: React.ReactNode) => ({ className, ...props }: Props) => (
   <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props} className={cn("drawn", className)}>{parts}</svg>
