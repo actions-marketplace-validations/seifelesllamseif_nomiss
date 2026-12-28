@@ -95,3 +95,4 @@ The live page binds 127.0.0.1 only; guests the person invites come through a tun
 - Still holds: `json!` is nomiss's own now (src/helpers/json.rs), so three files of the live page changed their imports; what they answer, and to whom, is the same.
 - Still holds: only how a wire on the map is drawn changed.
 - Still holds: the Idea page draws one step more, and a page check remembers that Nod fell instead of having to catch it; what the pages send, open and let in did not change.
+- Still holds: when the list of languages closes, the focus goes back to the window it was in; what the pages send, open and let in did not change.

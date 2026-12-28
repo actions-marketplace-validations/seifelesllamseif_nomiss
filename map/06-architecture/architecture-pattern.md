@@ -95,3 +95,4 @@ What would reopen this: a second program that needs some of the parts, or a feat
 - Still holds: whether a step follows a file is asked in one place (`follows` in src/check/mod.rs) for a commit and for the end of a piece of work; no part was added.
 - Still holds: how a wire on the map is drawn changed in the one file noguess has too (ui/src/ties.ts); no part was added.
 - Still holds: the seventh paper and the stem are drawn by the one file the other six are (ui/src/idea.tsx); no part was added.
+- Still holds: when the list of languages closes, the page puts the focus back into its window; nothing between the parts changed.

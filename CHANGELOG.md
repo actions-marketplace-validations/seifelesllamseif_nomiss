@@ -3,6 +3,11 @@
 What changed in each release, newest first. The map page shows these when it
 checks for updates, and each release on GitHub carries its section.
 
+## 0.3.5
+
+- **You keep your place when the list of languages closes.** In Safari and
+  Firefox, too, the keyboard is still in the export window then.
+
 ## 0.3.4 (2026-12-28)
 
 - **Can it be copied overnight?** A new step, What is hard to copy, for what strangers use or what has to earn money: write the one request that would have an agent copy it, see what that copy lacks, and build on that from the first version on. On the Idea page it is the stem of the flower.

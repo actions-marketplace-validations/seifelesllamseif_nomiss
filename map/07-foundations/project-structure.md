@@ -74,3 +74,4 @@ src/ by area, tests/ one file per area, blueprint/ and catalog/ one folder per p
 - Still holds: no file was added; what `forgot` looks for stays in src/scan/forgotten.txt, with two new kinds of line, `tool` and `test`, a mark for where a word begins, and one for what may not follow it; what people call a thing and the steps do not is the table `MEANT` in src/cli/find.rs. The new page checks, and the slow panel in one of them, stand in ui/check.mjs with the others.
 - Still holds: no file was added, for how a wire is drawn neither.
 - Still holds: ui/src gained cn.ts and the blueprint one file, both in folders that were there.
+- Still holds: no file was added, for the list of languages neither.
