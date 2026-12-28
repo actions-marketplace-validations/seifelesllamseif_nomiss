@@ -12,35 +12,32 @@ import { tell } from "@/run"
 import { play } from "@/sound"
 import { StatusIcon } from "@/status"
 
-/** The steps an idea is made of, each the petal of a flower: around from the left, the way one writes a question mark. */
-export const IDEA = ["problem", "target-audience", "initial-concept", "existing-alternatives", "value-proposition", "assumptions"].map((name) => "01-idea/" + name)
+/** The steps an idea is made of, each the petal of a flower: around from the left, the way one writes a question mark. What is hard to copy is the stem, which holds them up. */
+export const IDEA = ["problem", "target-audience", "initial-concept", "existing-alternatives", "value-proposition", "assumptions", "hard-to-copy"].map((name) => "01-idea/" + name)
 export const hasIdea = () => !!P && IDEA.every((id) => stepById.has(id)) && !outOfScope(phaseOf(IDEA[0]))
 
-// The flower noguess draws, 48 by 48 with its middle at 24, 17: where each petal points, and one with its foot at 0.
-const TURNS = [-90, -45, 0, 45, 90, 135], STEM = 180, FOOT = 4.7, TIP = 16.1
-const LEAF = "M0 0C-4.76 -3.2 -3.64 -8.8 0 -11.4C3.64 -8.8 4.76 -3.2 0 0Z", STALK = "M0 0C-4.76 -3.2 -3.64 -8.8 0 -11.5C3.64 -8.8 4.76 -3.2 0 0Z"
+// The flower noguess draws, 48 by 48 with its middle at 24, 17: where each petal points and how far out its foot is, and all of them with that at 0.
+const PETALS = [...[-90, -45, 0, 45, 90, 135].map((turn) => ({ turn, foot: 4.7 })), { turn: 180, foot: 7.1 }], LEAF = "M0 0C-4.76 -3.2 -3.64 -8.8 0 -11.4C3.64 -8.8 4.76 -3.2 0 0Z"
 /** How full its petal is. One without a word yet is dashed. */
 const FULL: Partial<Record<Status, number>> = { done: 1, "n/a": 1, "for-now": 0.8, "in-progress": 0.5, blocked: 0 }
 const fullOf = (id: string) => FULL[statusOf(stepById.get(id)!)] ?? null
 
-const Leaf = ({ d, full }: { d: string; full: number | null }) => (
+const Leaf = ({ full }: { full: number | null }) => (
   <g className="leaf" data-none={full === null || undefined}>
-    <path className="pale" d={d} />
-    <path className="line" d={d} />
-    <path className="full" d={d} style={{ transform: `scale(${full ?? 0})` }} />
+    <path className="pale" d={LEAF} />
+    <path className="line" d={LEAF} />
+    <path className="full" d={LEAF} style={{ transform: `scale(${full ?? 0})` }} />
   </g>
 )
 
-/** How far the idea is: a petal for each step, and all of them in the stem. */
+/** How far the idea is: a petal for each step. */
 export function Flower({ whole, className, children, lit, onPick, onPoint }: { /** As noguess's sign. */ whole?: boolean; className?: string; /** In the place of its dot. */ children?: React.ReactNode; lit?: number | null; onPick?: (id: string) => void; onPoint?: (i: number | null) => void }) {
-  const full = IDEA.map((id) => whole ? 1 : fullOf(id))
   return (
     <svg aria-hidden viewBox="0 0 48 48" fill="currentColor" data-open={onPick && ""} data-picked={lit != null || undefined} className={cn("flower size-4 shrink-0 overflow-visible", className)}>
       <g transform="translate(24 17)">
-        {full.map((n, i) => (
-          <g key={i} className={cn("petal", onPick && "cursor-pointer")} data-lit={lit === i || undefined} transform={`rotate(${TURNS[i]}) translate(0 ${-FOOT})`} onClick={() => onPick?.(IDEA[i])} onPointerEnter={(e) => e.pointerType !== "touch" && onPoint?.(i)} onPointerLeave={() => onPoint?.(null)}><Leaf d={LEAF} full={n} /></g>
+        {PETALS.map(({ turn, foot }, i) => (
+          <g key={i} className={cn("petal", onPick && "cursor-pointer")} data-lit={lit === i || undefined} transform={`rotate(${turn}) translate(0 ${-foot})`} onClick={() => onPick?.(IDEA[i])} onPointerEnter={(e) => e.pointerType !== "touch" && onPoint?.(i)} onPointerLeave={() => onPoint?.(null)}><Leaf full={whole ? 1 : fullOf(IDEA[i])} /></g>
         ))}
-        <g className="petal" transform={`rotate(${STEM}) translate(0 -7.1)`}><Leaf d={STALK} full={full.every((n) => n === null) ? null : full.reduce<number>((all, n) => all + (n ?? 0), 0) / full.length} /></g>
       </g>
       {children ?? <circle cx="24" cy="42.8" r="3.5" />}
     </svg>
@@ -52,9 +49,9 @@ function fly(svg: SVGSVGElement, map: boolean, back = false) {
   const at = svg.getBoundingClientRect(), unit = at.width / 48, within = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n))
   if (still()) return
   svg.querySelectorAll<SVGElement>(".petal").forEach((petal, i) => {
-    const card = map && IDEA[i] ? (document.getElementById("n:" + IDEA[i]) ?? document.getElementById("f:01-idea"))?.getBoundingClientRect() : undefined
+    const card = map ? (document.getElementById("n:" + IDEA[i]) ?? document.getElementById("f:01-idea"))?.getBoundingClientRect() : undefined
     // Small there and turned, both about the middle of the flower. One whose card is off the screen comes over its edge.
-    const scale = card ? 0.25 : 0, turn = -110, a = ((TURNS[i] - 90 + turn) * Math.PI) / 180, mid = ((FOOT + TIP) / 2) * scale
+    const scale = card ? 0.25 : 0, turn = -110, a = ((PETALS[i].turn - 90 + turn) * Math.PI) / 180, mid = (PETALS[i].foot + 5.7) * scale
     const there = card ? {
       rotate: `${turn}deg`,
       translate: `${(within(card.left + card.width * 0.08, viewport.inset.left - 40, innerWidth + 40) - at.left) / unit - 24 - Math.cos(a) * mid}px ${(within(card.top + card.height / 2, -40, innerHeight + 40) - at.top) / unit - 17 - Math.sin(a) * mid}px`,
@@ -62,7 +59,7 @@ function fly(svg: SVGSVGElement, map: boolean, back = false) {
     petal.animate([{ scale, ...there, offset: back ? 1 : 0 }], back ? { duration: 220, easing: "ease-in", fill: "forwards" } : { duration: 560, delay: i * 40, easing: "cubic-bezier(0.35, 0, 0.1, 1)", fill: "backwards" })
     if (back) return
     petal.animate({ opacity: [0, 1] }, 90)
-    if (IDEA[i]) setTimeout(() => play("pluck", i), i * 40 + 300)
+    setTimeout(() => play("pluck", i), i * 40 + 300)
   })
 }
 
@@ -114,12 +111,13 @@ export function Idea({ min, first, out, onOpen }: { min: boolean; first: boolean
             <div data-flower className="pointer-events-none relative size-(--flower)">
               <Flower className="size-full *:pointer-events-auto" lit={lit} onPick={onOpen} onPoint={point}>{lively ? <Home at={`translate(24 ${DOT}) scale(${ROUND})`} /> : undefined}</Flower>
               {IDEA.map((id, i) => {
-                const turn = (TURNS[i] * Math.PI) / 180, out = TIP + 1
+                // The name of the stem is in the gap beside it.
+                const stem = PETALS[i].turn === 180, to = stem ? -90 : PETALS[i].turn, turn = (to * Math.PI) / 180, out = 17.1
                 return (
                   <span key={id} aria-hidden onClick={() => onOpen(id)} onPointerEnter={(e) => e.pointerType !== "touch" && point(i)} onPointerLeave={() => point(null)}
-                    style={{ top: share(17 - Math.cos(turn) * out), [TURNS[i] < 0 ? "right" : "left"]: share(24 + Math.abs(Math.sin(turn)) * out) }}
-                    className={cn("pointer-events-auto absolute cursor-pointer px-1.5 py-1 text-[13px] leading-4 font-medium whitespace-pre transition-opacity", fullOf(id) !== 1 && lit !== i && "opacity-60", TURNS[i] ? "-translate-y-1/2" : "-translate-x-1/2 -translate-y-full text-center", TURNS[i] < 0 && "text-end")}>
-                    {stepById.get(id)!.title.replace(" ", "\n")}
+                    style={{ top: share(stem ? 30 : 17 - Math.cos(turn) * out), [to < 0 ? "right" : "left"]: share(24 + (stem ? 4.2 : Math.abs(Math.sin(turn)) * out)) }}
+                    className={cn("pointer-events-auto absolute cursor-pointer px-1.5 py-1 text-[13px] leading-4 font-medium whitespace-pre transition-opacity", fullOf(id) !== 1 && lit !== i && "opacity-60", to ? "-translate-y-1/2" : "-translate-x-1/2 -translate-y-full text-center", to < 0 && "text-end")}>
+                    {stepById.get(id)!.title.replace(/(.{5}) /, "$1\n")}
                   </span>
                 )
               })}
@@ -137,7 +135,7 @@ export function Idea({ min, first, out, onOpen }: { min: boolean; first: boolean
                 <li key={id} data-out={out === id || undefined} data-lit={lit === i || undefined} className="slip" style={{ "--i": i, "--push": points } as React.CSSProperties} onPointerEnter={(e) => e.pointerType !== "touch" && point(i)} onPointerLeave={() => point(null)}>
                   <button type="button" onClick={() => onOpen(id)} onFocus={(e) => e.target.matches(":focus-visible") && setLit(i)} onBlur={() => setLit(null)}>
                     <span className="flex items-start justify-between">
-                      <svg aria-hidden viewBox="-7 -7 14 14" fill="currentColor" className="-ms-0.5 size-6 overflow-visible"><g transform={`rotate(${TURNS[i]}) translate(0 5.7)`}><Leaf d={LEAF} full={fullOf(id)} /></g></svg>
+                      <svg aria-hidden viewBox="-7 -7 14 14" fill="currentColor" className="-ms-0.5 size-6 overflow-visible"><g transform={`rotate(${PETALS[i].turn}) translate(0 5.7)`}><Leaf full={fullOf(id)} /></g></svg>
                       <StatusIcon status={statusOf(s)} />
                     </span>
                     <span className="mt-1.5 block text-[15px] leading-5 font-semibold text-balance wrap-anywhere">{s.title}<span className="sr-only">: {STATUS[statusOf(s)]}</span></span>

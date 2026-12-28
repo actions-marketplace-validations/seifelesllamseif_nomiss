@@ -573,20 +573,20 @@ async function idea() {
   const papers = main.locator("[data-papers] > li"), folder = main.locator("[data-folder]"), inside = () => papers.evaluateAll((all) => all.filter((e) => { const { top, bottom } = e.getBoundingClientRect(), front = document.querySelector("[data-front]").getBoundingClientRect(); return top >= front.top - 40 && top < front.bottom }).length)
   await to("Idea").click()
   await main.getByRole("heading", { name: "shop" }).first().waitFor()
-  assert.equal(await flown(), "far far far far far far here")
+  assert.equal(await flown(), "far far far far far far far")
   await button(page, "Close the folder").waitFor()
-  assert.equal(await papers.count(), 6)
+  assert.equal(await papers.count(), 7)
   await until(async () => (await inside()) === 0, "the papers are still in the folder")
   await button(page, "Close the folder").click()
   await button(page, "Open the folder").waitFor()
-  await until(async () => (await inside()) === 6, "the papers are still out")
+  await until(async () => (await inside()) === 7, "the papers are still out")
   assert.ok(await main.locator("[data-papers]").evaluate((e) => e.inert), "what is in a shut folder can be pressed")
   await to("Lifecycle").click()
   await to("Idea").click()
   await until(async () => await folder.last().evaluate((e) => "open" in e.dataset), "it opens again")
   await until(async () => (await main.count()) === 1, "the one before is still there")
-  assert.match(await flown(), /far here$/)
-  assert.deepEqual(await full(), [1, 0.5, 0, 0, 0, 0, 0.25])
+  assert.match(await flown(), /(far ?){7}$/)
+  assert.deepEqual(await full(), [1, 0.5, 0, 0, 0, 0, 0])
   assert.match(await row("Problem").innerText(), /Shops cannot take cards$/)
   assert.match(await row("Target").innerText(), /Small shops, Cafés$/)
   await page.locator(CARD).waitFor({ state: "hidden" })
@@ -618,10 +618,11 @@ async function idea() {
     window.joy = new Promise((ok) => new MutationObserver((_, look) => { if (him.dataset.does === "glad") from ??= performance.now(); else if (from) { look.disconnect(); ok(performance.now() - from) } }).observe(him, { attributes: true }))
   })
   part("value-proposition", "done", "Paid in a minute.")
+  part("hard-to-copy", "in-progress", "The shops that vouch for it.")
   await is("glad")
   agent("01-idea/value-proposition") // it thinks again meanwhile, and he is glad to the end
   assert.ok(await page.evaluate(() => window.joy) > 1500, "what the agent does next cuts his joy short") // 2.6 s, of which a busy page misses the beginning
-  assert.deepEqual((await full()).slice(0, 6), [1, 0.5, 0, 0, 1, 0])
+  assert.deepEqual(await full(), [1, 0.5, 0, 0, 1, 0, 0.5])
   await is("think")
   part("initial-feasibility", "done", "Two weeks of work.") // written and done in one go
   await is("glad")
@@ -689,7 +690,7 @@ async function company() {
   const is = (does) => page.locator(`.mascot[data-does="${does}"]`).waitFor(), box = () => nod.locator("[data-whole]").boundingBox(), world = () => page.locator("[class*=group\\/world]").evaluate((e) => e.style.transform)
   await page.addInitScript(() => {
     Math.random = () => 0.9 // what he thinks of by himself is up to chance: here he thinks of nothing
-    new MutationObserver(() => { window.greeted ||= !!document.querySelector("[data-does=hello]") }).observe(document, { attributes: true, childList: true, subtree: true }) // it is over soon
+    new MutationObserver(() => { window.greeted ||= !!document.querySelector("[data-does=hello]"); window.fell ||= !!document.querySelector("[data-does=falls]") }).observe(document, { attributes: true, childList: true, subtree: true }) // both are over soon
   })
   for (const [had, has] of [[false, 0], [true, 1]]) { // it was a switch once
     await page.evaluate((mascot) => localStorage.setItem("nomiss-prefs", JSON.stringify({ mascot })), had)
@@ -707,7 +708,7 @@ async function company() {
   await is("held")
   for (let to = 900; to > 400; to -= 70) { await page.mouse.move(to, 300); await sleep(12) }
   await page.mouse.up()
-  await is("falls")
+  await page.waitForFunction(() => window.fell)
   await page.locator("[aria-label=Tools] .mascot").waitFor() // seven seconds on a fast computer
   assert.equal(await world(), stood, "the map went along with him")
 

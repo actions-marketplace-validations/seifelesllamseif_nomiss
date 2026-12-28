@@ -94,3 +94,4 @@ The live page binds 127.0.0.1 only; guests the person invites come through a tun
 - The map is plain text in git, so the skill has an agent name a secret and where it is set, never the secret itself (skills/nomiss/fill.md, skills/nomiss/phases/10-deployment.md). Tried before the words were there: a large and a small model filled, searched and mended a made-up shop with three keys in its code, 16 times, and no key was on a map. Nothing in the program looks for one. The page checks wait longer on a slow computer; what they look at is the same.
 - Still holds: `json!` is nomiss's own now (src/helpers/json.rs), so three files of the live page changed their imports; what they answer, and to whom, is the same.
 - Still holds: only how a wire on the map is drawn changed.
+- Still holds: the Idea page draws one step more, and a page check remembers that Nod fell instead of having to catch it; what the pages send, open and let in did not change.

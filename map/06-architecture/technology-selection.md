@@ -118,3 +118,4 @@ What would reopen this: the Windows program passing its size limit (2,324,992 of
 - Still holds: the page checks wait as long as the browser tool does by itself; nothing it is made with changed.
 - Still holds: `json!` is written here and Linux is linked by the linker Rust itself brings (03-product-definition/non-functional-requirements); no library was added.
 - Still holds: a wire is drawn for as long as the browser says that cards move, with no clock of its own; no library was added.
+- Still holds: the seventh paper of the Idea page is laid out with the grid there was; no library was added. `cn` is taken from one place (ui/src/cn.ts), where noguess has its own.

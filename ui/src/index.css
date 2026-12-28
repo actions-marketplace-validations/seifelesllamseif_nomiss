@@ -7,6 +7,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Latin letters, kerning and even digits, nothing else (pyftsubset --layout-features=kern,tnum). What it lacks is the system's own. */
 @font-face {
   font-family: "Inter";
   src: url("/*FONT*/") format("woff2");
@@ -420,7 +421,7 @@
 .petal[data-lit] .leaf { scale: 1.06; }
 @media (prefers-reduced-motion: reduce) { .leaf, .leaf > * { transition: none; } }
 
-/* The folder an idea is in (idea.tsx): white by day and black by night, its papers always white. Shut, they look out of it behind the front; open, they float above it: a fan where there is room for six, else rows. */
+/* The folder an idea is in (idea.tsx): white by day and black by night, its papers always white. Shut, they look out of it behind the front; open, they float above it: a fan where there is room for seven, else rows. */
 [data-folder] { --tone: #fff; --back: oklch(0.915 0 0); --words: #0a0a0a; --rim: inset 0 1px #fff, inset 0 0 0 1px rgb(0 0 0 / 0.09); --shine: 1.04; --flower: clamp(6.5rem, min(36cqw, 23dvh), 12.5rem); --tall: 8.5rem; position: relative; display: grid; justify-items: center; width: 100%; max-width: 68rem; color: var(--foreground); transition: translate 0.6s var(--ease-swing); }
 .dark [data-folder] { --tone: oklch(0.24 0 0); --back: oklch(0.36 0 0); --words: #fafafa; --rim: inset 0 1px rgb(255 255 255 / 0.22), inset 0 0 0 1px rgb(255 255 255 / 0.07); --shine: 0.5; --card: oklch(0.97 0 0); }
 [data-front], [data-back] { grid-area: 2 / 1; width: min(100% - 1.75rem, 43rem); }
@@ -437,6 +438,7 @@
 [data-papers] { grid-area: 1 / 1; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr)); gap: 0.5rem; width: 100%; margin-bottom: 4rem; }
 .slip { --u: 0.4; position: relative; height: var(--tall); transform: translateX(calc(var(--push) * var(--part, 0px))) rotate(calc(var(--u) * 3deg)); translate: 0 calc(var(--u) * var(--u) * 7px); transition: transform 0.55s var(--ease-swing), translate 0.55s var(--ease-swing), opacity 0.2s; }
 .slip:nth-child(odd) { --u: -0.4; }
+.slip:last-child { grid-column: 1 / -1; }
 .slip > button { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0.75rem 0.875rem 0.625rem; border-radius: calc(var(--radius) * 1.2); text-align: start; background: var(--card); color: var(--card-foreground); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.07), 0 10px 24px -14px rgb(0 0 0 / 0.4); outline: none; }
 .slip > button:focus-visible { box-shadow: 0 0 0 1px var(--ring), 0 0 0 4px color-mix(in oklab, var(--ring) 50%, transparent); }
 /* A text that is longer than its paper fades out. */
@@ -448,11 +450,11 @@
   .slip:nth-child(n) { --u: 0; }
 }
 @container (width >= 36rem) {
-  [data-papers] { grid-template-columns: repeat(3, minmax(0, 12rem)); justify-content: center; gap: 0.75rem; }
-  .slip { --part: 6px; }
-  .slip:nth-child(3n + 1) { --u: -1; }
-  .slip:nth-child(3n + 2) { --u: 0; }
-  .slip:nth-child(3n) { --u: 1; }
+  /* Four, and three below them. */
+  [data-papers] { grid-template-columns: repeat(8, minmax(0, 5.625rem)); justify-content: center; gap: 0.75rem; }
+  .slip:nth-child(n) { --part: 6px; grid-column: span 2; }
+  .slip:nth-child(1) { --u: -1.5; } .slip:nth-child(2) { --u: -0.5; } .slip:nth-child(3) { --u: 0.5; } .slip:nth-child(4) { --u: 1.5; }
+  .slip:nth-child(5) { --u: -1; grid-column: 2 / span 2; } .slip:nth-child(6) { --u: 0; } .slip:nth-child(7) { --u: 1; }
 }
 /* Its petals have their names around them, and room for those. */
 @container (width >= 40rem) {
@@ -463,12 +465,12 @@
 }
 @container (width >= 54rem) {
   [data-folder] { --tall: clamp(11.5rem, 27dvh, 15rem); }
-  [data-papers] { grid-template-columns: repeat(6, minmax(0, 11.5rem)); gap: 0; margin-bottom: 4.5rem; padding-inline: 1.25rem; }
-  .slip { --part: 10px; margin-inline: -0.25rem; }
+  [data-papers] { grid-template-columns: repeat(7, minmax(0, 11.5rem)); gap: 0; margin-bottom: 4.5rem; padding-inline: 1.25rem; }
+  .slip:nth-child(n) { --part: 10px; grid-column: auto; margin-inline: -0.25rem; }
   /* The papers at the ends hang lower: its tab is below the ones in the middle. */
   [data-back] { border-start-start-radius: calc(var(--radius) * 1.6); }
   [data-back] span { left: 21%; }
-  .slip:nth-child(1) { --u: -2.5; } .slip:nth-child(2) { --u: -1.5; } .slip:nth-child(3) { --u: -0.5; } .slip:nth-child(4) { --u: 0.5; } .slip:nth-child(5) { --u: 1.5; } .slip:nth-child(6) { --u: 2.5; }
+  .slip:nth-child(1) { --u: -2.4; } .slip:nth-child(2) { --u: -1.6; } .slip:nth-child(3) { --u: -0.8; } .slip:nth-child(4) { --u: 0; } .slip:nth-child(5) { --u: 0.8; } .slip:nth-child(6) { --u: 1.6; } .slip:nth-child(7) { --u: 2.4; }
 }
 [data-open] > * > .slip[data-lit] { z-index: 1; transform: rotate(0deg) scale(1.05); translate: 0 calc(var(--u) * var(--u) * 7px - 0.75rem); }
 /* The pointer does not lose the one that rose. */

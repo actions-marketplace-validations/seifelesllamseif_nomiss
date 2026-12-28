@@ -7,7 +7,7 @@ guidance: 1
 
 The map page is a canvas of the 14 phases with a card per step, a sidebar, and dialogs with tabs for a step, a phase and the project.
 
-Beside it stands one more page, Idea, above Lifecycle in the sidebar: the six steps the idea is made of (`IDEA` in ui/src/idea.tsx) as a folder: a paper for each, with what was decided, and on its front one flower, each petal as full as its step is settled. It opens the same dialogs, is still there after a reload and while an agent works, and goes when its phase is skipped. While it is in front, the map behind it stays where the person left it, and a step it does not have, opened from a link, the search or the layers, leads to the map.
+Beside it stands one more page, Idea, above Lifecycle in the sidebar: the seven steps the idea is made of (`IDEA` in ui/src/idea.tsx) as a folder: a paper for each, with what was decided, and on its front one flower: six are its petals, what is hard to copy is the stem that holds them up, each as full as its step is settled. It opens the same dialogs, is still there after a reload and while an agent works, and goes when its phase is skipped. While it is in front, the map behind it stays where the person left it, and a step it does not have, opened from a link, the search or the layers, leads to the map.
 
 The search finds a step by its title first, then by the words of its Decision, the one that says a word earliest first, so that someone new to a project gets from the name of a tool to why it is there.
 
@@ -21,7 +21,7 @@ The map keeps to what it was sent to, all of it, a phase or a step: when a panel
 
 - Moving or zooming the map by hand ends Follow, and the bar has it to press again. Could be: it goes on, and takes the map along at the agent's next step.
 - The map opens first and the idea is one press away. Could be: the idea first while the project is in phase 01; the page left last, in a new tab too.
-- The flower has the six steps noguess knows, so both draw the same one. Could be: all eight of the phase, feasibility and the opportunity with them.
+- The flower has the seven steps noguess knows, so both draw the same one. Could be: all nine of the phase, feasibility and the opportunity with them.
 - Each part of a step folds by itself and stays so in every step, in that browser; what is looked up now and then (evidence, notes, tools, what done looks like) starts closed, and what someone writes opens the part it goes to. Could be: one part open at a time, the first at the start, which moves what is being read; everything open at the start.
 
 ## Rationale

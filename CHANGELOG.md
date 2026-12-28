@@ -3,8 +3,9 @@
 What changed in each release, newest first. The map page shows these when it
 checks for updates, and each release on GitHub carries its section.
 
-## 0.3.4
+## 0.3.4 (2026-12-28)
 
+- **Can it be copied overnight?** A new step, What is hard to copy, for what strangers use or what has to earn money: write the one request that would have an agent copy it, see what that copy lacks, and build on that from the first version on. On the Idea page it is the stem of the flower.
 - **An agent at work, seen from the Idea page too.** Starting one there no longer takes you to the map. The bar above the toolbar has the step's whole name again and says for how long the agent is on it and on what it does now. Its list keeps the steps it is done with and what each took, and a long task is two lines at most. No "someone" stays behind after a step your own agent did.
 - **The map stays with you.** It keeps to the phase or the step you went to, whatever opens on it and however small the window gets, until you move or zoom it yourself, which also ends Follow. The zoom menu says where it goes: See everything, Go to phase 6, Go to this step.
 - **See what an agent would work on.** Each thing you can start one on lights up its steps on the map as you point at it. The map moves only where they are out of sight, and is as it was once you close the card.

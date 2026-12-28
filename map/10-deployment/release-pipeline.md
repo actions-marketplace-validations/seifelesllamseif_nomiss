@@ -34,3 +34,4 @@ One thing is done by hand: ticking the release for the GitHub Marketplace, since
 - Still holds after 0.3.2 (release run 51617384387): every job went through at the first try, the two that write to the tap and the five machines that install it included.
 - Still holds: the size limit, in CI and in CONTRIBUTING.md, is 2.3 MB now (03-product-definition/non-functional-requirements).
 - Still holds: only how packaging/build.sh links the two programs for Linux changed (03-product-definition/non-functional-requirements); the jobs and what they publish are the same.
+- Still holds: only how the page's font is made changed in CONTRIBUTING.md; the jobs and what they publish are the same.

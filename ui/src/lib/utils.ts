@@ -1,4 +1,4 @@
-export { cn } from "cn"
+export { cn } from "@/cn"
 
 /** What this browser kept under a name, and nothing where that cannot be read. */
 export const stored = (key: string) => { try { return JSON.parse(localStorage.getItem(key)!) ?? {} } catch { return {} } }

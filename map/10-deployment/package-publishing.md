@@ -42,6 +42,7 @@ What would reopen this: npm changing how it picks a package for a system, or how
 - Still holds: only the address of the README's CI badge changed.
 - Still holds: the README names noguess, whose pictures and link are full addresses, so nothing of them is rewritten.
 - Still holds: the README says one thing more of what `forgot` lists; what is published and how is the same.
+- Still holds: the README names 201 steps; its links did not change.
 
 ## For the blueprint
 

@@ -69,3 +69,4 @@ Install, `nomiss init`, which asks once whether the agent should be asked to upd
 - Still holds: the skill's head is valid YAML, so that `npx skills add` takes it too, and it says how to get nomiss where the program is missing; the ways of working are the same.
 - Still holds: filling a map copies no secret into it, as it copied no code; the ways of working are the same.
 - Still holds: a commit and the end of a piece of work name only the steps `nomiss check` would name; the ways of working are the same.
+- Still holds: the README and the usage guide name 201 steps, and the idea has one more to think over; the ways of working are the same.

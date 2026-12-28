@@ -10,5 +10,6 @@ and ask the rest.
 - **initial-concept**: Ask: the shape of the solution in two sentences.
 - **existing-alternatives**: Ask: what do people use instead, including spreadsheets and doing nothing? Does anything already sell this exact thing?
 - **assumptions**: Ask: what must be true for this to work, and which is least proven?
+- **hard-to-copy**: Look: all a stranger can see of it. Ask: if someone had an agent copy it, what would theirs lack?
 - **initial-feasibility**: Ask: is there anything you are not sure can be built, or built by you?
 - **opportunity-assessment**: Ask: why this, why now. For a client project: who asked and why.

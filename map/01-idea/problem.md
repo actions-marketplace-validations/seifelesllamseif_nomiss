@@ -51,3 +51,4 @@ What would reopen this: a tool that keeps such a record for the whole life of a 
 
 - Still holds: the README names noguess for the time before there is a project; the problem nomiss solves is the same.
 - What a map gives someone new to a project was tried on this one: five questions (what it solves, why this stack, is there analytics and is it on, who tests a change, what is open), the same agent twice with the map and twice without it. With it each answer came with its reason and place, in half the time and with less than half of what the agent reads. Without it no reason for the stack was found and both ended by sending the reader to a person. One project, its own, and four runs: a sign, not a measurement.
+- Still holds: the README names 201 steps; the problem nomiss solves is the same.

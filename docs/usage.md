@@ -179,7 +179,7 @@ next: run nomiss serve to see the map and start an agent on it, or ask yours to 
 
 You:   Fill in the nomiss map for this project.
 Agent: The code shows a website with a database, sign-in, payments and email.
-       Keep all 200 steps, or only those that fit this project?
+       Keep all 201 steps, or only those that fit this project?
 You:   Only those that fit.
        (four more like it: how far along it is, who uses it, what it is for, what a day down costs)
 Agent: Read the code and history, and wrote a step file for each step the
@@ -453,7 +453,8 @@ It is laid out like a Figma file:
   overview, with the key steps.
 - **Idea** (left, above Lifecycle): the idea behind the project, a folder with a flower on
   it. Each step it is made of is a paper that says what was decided and a petal, as full as
-  that step is settled; click either to open the step. **Nod**, the cat under the flower,
+  that step is settled, with what is hard to copy as the stem that holds them up; click either
+  to open the step. **Nod**, the cat under the flower,
   shows what an agent does with the idea; on the map he sits beside the toolbar. In
   Settings he is a cat, a dot with a face, or only a dot under the flower that stays
   still. **Open in noguess** takes it to
@@ -713,7 +714,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: seifelesllamseif/nomiss@v0.3.3
+      - uses: seifelesllamseif/nomiss@v0.3.4
 ```
 
 The tag pins the nomiss version too, and so does a commit (from v0.3.0); use a

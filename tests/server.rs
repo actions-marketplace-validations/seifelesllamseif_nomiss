@@ -34,8 +34,9 @@ impl Server {
         // Whichever agent runs these tests is not the one that serves the map.
         let mut serve = Command::new(env!("CARGO_BIN_EXE_nomiss"));
         ["CLAUDECODE", "CODEX_THREAD_ID", "GEMINI_CLI", "OPENCODE"].iter().for_each(|sign| { serve.env_remove(sign); });
+        serve.args(["serve", "--port", "0"]).arg(dir).env("PATH", path).stdout(Stdio::piped());
         more(&mut serve);
-        let mut program = serve.args(["serve", "--port", "0"]).arg(dir).env("PATH", path).stdout(Stdio::piped()).spawn().unwrap();
+        let mut program = serve.spawn().unwrap();
         let mut line = String::new();
         BufReader::new(program.stdout.as_mut().unwrap()).read_line(&mut line).unwrap();
         let link = line.split("http://").nth(1).and_then(|rest| rest.split_whitespace().next()).unwrap_or_else(|| panic!("{line}"));

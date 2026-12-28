@@ -38,7 +38,7 @@ nomiss is kept small: CI builds the program as a release does and fails when it
 passes 2.3 MB. The page's font is Inter's Latin file with only what the page uses,
 so a new weight or number style needs it made again:
 `fonttools varLib.instancer <Inter's Latin woff2> wght=400:700 -o inter.ttf`, then
-`pyftsubset inter.ttf --unicodes='*' --layout-features=calt,ccmp,locl,kern,mark,mkmk,tnum --flavor=woff2`.
+`pyftsubset inter.ttf --unicodes='U+0-2FF,U+370-FFFF' --layout-features=kern,tnum --flavor=woff2`.
 
 ## Why it is as it is
 

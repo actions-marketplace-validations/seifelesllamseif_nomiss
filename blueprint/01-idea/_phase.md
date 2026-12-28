@@ -1,7 +1,7 @@
 ---
 title: Idea and opportunity
 level: product
-nodes: [problem, target-audience, value-proposition, initial-concept, existing-alternatives, assumptions, initial-feasibility, opportunity-assessment]
+nodes: [problem, target-audience, value-proposition, initial-concept, existing-alternatives, assumptions, hard-to-copy, initial-feasibility, opportunity-assessment]
 ---
 
 ## Purpose
@@ -20,11 +20,14 @@ show up only once they are expensive to change.
 
 - **The problem**: problem, target audience, value proposition.
 - **The answer**: initial concept, and the existing alternatives it has to beat.
-- **What could be wrong**: assumptions, initial feasibility.
+- **What could be wrong**: assumptions, what is hard to copy, initial
+  feasibility.
 - **Whether it is worth it**: opportunity assessment decides how much to
   invest, which sets how much engineering care the rest of the map needs.
 
-Assumptions is `ongoing`: discovery tests the list and later phases add to it.
+Two are `ongoing`. Assumptions: discovery tests the list and later phases add
+to it. What is hard to copy: a copy lacks less as agents get better, and more
+as what you began grows.
 
 ## Feeds back to
 
