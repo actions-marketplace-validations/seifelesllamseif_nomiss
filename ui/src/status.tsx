@@ -23,4 +23,4 @@ export function StatusIcon({ status, className }: { status: Status; className?: 
 }
 
 /** Where a phase has its number: one the project added wears the mark of a phase there. */
-export const Num = ({ ph }: { ph: Phase }) => num(ph) || <Frame aria-hidden className="inline size-3.5" />
+export const Num = ({ ph }: { ph: Phase }) => num(ph) || <Frame className="inline size-3.5" />

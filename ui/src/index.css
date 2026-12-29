@@ -195,6 +195,7 @@
   & .phases ul { columns: 2; column-gap: 12mm; }
   & .phases li { display: flex; gap: 9pt; padding: 5.5pt 0; border-top: 0.75pt solid #e5e5e5; break-inside: avoid; }
   & .phases li > span { margin-inline-start: auto; white-space: nowrap; color: #8f8f8f; }
+  & .phases b { min-width: 2ch; }
   & .cover .phases { margin-top: 26pt; }
   & .cover .phases li { border-color: #2e2e2e; }
 
