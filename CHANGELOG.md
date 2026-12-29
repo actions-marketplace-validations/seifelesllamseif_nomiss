@@ -17,6 +17,8 @@ checks for updates, and each release on GitHub carries its section.
   the list of them lay over it on a tablet.
 - **Phases given one right after the other all count.** Pressed quickly in
   Share, only the last one was kept, and of two taken away the first came back.
+  Remove right after that no longer says They are not here any more, and who may
+  work is no longer shown as Can view after a slow answer.
 - **You keep your place when the list of languages closes.** In Safari and
   Firefox, too, the keyboard is still in the export window then.
 

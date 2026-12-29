@@ -1902,10 +1902,20 @@ async function inviting() {
   await people.getByText(long).waitFor()
   assert(await people.evaluate((list) => { const panel = list.closest("[aria-label=Share]").getBoundingClientRect(); return [...list.querySelectorAll("button")].every((b) => b.getBoundingClientRect().right <= panel.right) }), "a long name pushes no button out of the panel")
 
-  // Sara gets a phase to work on.
+  // Sara gets a phase to work on. What was asked before that and is answered after it does not take it back.
+  const before = Promise.withResolvers(), late = Promise.withResolvers(), over = Promise.withResolvers()
+  await page.route("**/activity", async (route) => { const old = await route.fetch(); before.resolve(); await late.promise; await route.fulfill({ response: old }); over.resolve() }, { times: 1 })
+  await page.evaluate(() => dispatchEvent(new Event("nomiss-activity")))
+  await before.promise
   await button(page, "Sara: Can view").click()
   await page.getByRole("group", { name: "What Sara may do" }).getByRole("button", { name: /Implementation/ }).click()
   await button(page, "Sara: Phase 8").waitFor()
+  await until(async () => readFileSync(join(dir, "map/MAP.md"), "utf8").includes("\nwho: [08-implementation Sara]\n"), "Sara has phase 8")
+  await sleep(1000) // the page has asked who is here since then
+  const back = button(page, "Sara: Can view").waitFor({ timeout: 1000 }).then(() => true, () => false)
+  late.resolve()
+  await over.promise
+  assert.equal(await back, false, "an older answer takes back what they were given")
   // Two presses right after each other both count, to give and to take away.
   const given = async (...phases) => {
     for (const name of [/Quality/, /Deployment/]) await page.getByRole("group", { name: "What Sara may do" }).getByRole("button", { name }).click()
@@ -1979,11 +1989,20 @@ async function inviting() {
   await still(page)
   await violations(page, "share, what one may do on a phone")
   await shot(page, "share-may-phone")
+  // Even where a phase that was given to them the moment before is still on its way, which is no news once it arrives.
+  const arrives = Promise.withResolvers()
+  await page.route("**/api/allow", async (route) => { await arrives.promise; await route.continue() }, { times: 1 })
+  await page.getByRole("group", { name: "What Sara may do" }).getByRole("button", { name: /Quality/ }).click()
   await button(page, "Remove").click()
   await out(sara)
   await violations(sara, "the door, a link that is over")
   await shot(sara, "share-door-over")
   await people.getByText("Sara").waitFor({ state: "detached" })
+  const answer = page.waitForResponse("**/api/allow")
+  arrives.resolve()
+  assert.equal((await answer).ok(), false, "one who is out is given a phase")
+  await still(page)
+  assert.equal(await panel.getByRole("alert").count(), 0, "it says that something went wrong")
   assert.match(readFileSync(join(dir, "map/MAP.md"), "utf8"), /\nwho: \[\]\n/)
   const next = await copied(/Copy new link$/)
   assert.notEqual(next, link)

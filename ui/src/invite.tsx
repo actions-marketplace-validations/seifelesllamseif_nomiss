@@ -91,7 +91,8 @@ function Invitation() {
     if (!works && !next.length) return
     const now = { name: p.name, phases: works ? next : [...new Set([...owned(p.name), ...next])] }
     setGiven(now)
-    sent.current = sent.current.then(() => send("allow", now)).catch(failed).finally(() => setGiven((last) => (last === now ? null : last)))
+    // Someone who is put out meanwhile needs none: that is sent at once, whatever is still on its way to them.
+    sent.current = sent.current.then(() => send("allow", now)).catch((e: Error) => { if (e.message !== "They are not here any more.") failed(e) }).finally(() => setGiven((last) => (last === now ? null : last)))
   }
   const remove = (name: string) => { setChoosing(null); void send("uninvite", name ? { name } : { anyone: true }).catch(failed) }
   const all: Person[] = link ? [{ name: "", works: false, seen: 0, here: false, at: null }, ...people] : []

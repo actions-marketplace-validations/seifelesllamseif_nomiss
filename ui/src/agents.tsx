@@ -76,12 +76,16 @@ const ask = () => fetch(guest && at ? `/activity?at=${at}` : "/activity")
 /** What a guest has open, for the person who let them in to see. */
 export const lookAt = (id: string | null) => { if (guest && at !== id) { at = id; void load() } }
 
+let asked = 0, shown = 0
 export async function load() {
+  const mine = ++asked
   try {
     const r = await ask()
     // The invitation ended: the page says so in the place of the map.
     if (guest && r.status === 403) return location.reload()
     const j = await r.json()
+    if (mine < shown) return // an older answer must not win over a newer one, as with the map
+    shown = mine
     if (guest) {
       if (silent > 2) dispatchEvent(new CustomEvent("nomiss-gone", { detail: null }))
       silent = 0
