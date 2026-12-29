@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 import { Face } from "@/avatar"
 import { StatusIcon } from "@/status"
-import { DATA, P, STATUS, num, phaseOf, settled, stepById, steps, statusOf, type Status, type Step, waiting } from "@/data"
+import { DATA, P, STATUS, numbered, phaseOf, settled, stepById, steps, statusOf, type Status, type Step, waiting } from "@/data"
 
 export type PaletteAction = { id: string; label: string; icon: Icon; keys?: string; shortcut?: string; hint?: string; run: () => void }
 
@@ -100,7 +100,7 @@ export function Palette({ open, onClose, places, actions, onStep, onPhase, onPer
       const ph = phaseOf(s.id)
       const at = changed(s)
       return {
-        id: `${group}:${s.id}`, label: s.title, hint: `${s.status === "not-yet" ? "Not yet, " : ""}${num(ph.num)} ${ph.title}`, lead: <StatusIcon status={statusOf(s)} />, group, scope: "steps",
+        id: `${group}:${s.id}`, label: s.title, hint: (s.status === "not-yet" ? "Not yet, " : "") + numbered(ph), lead: <StatusIcon status={statusOf(s)} />, group, scope: "steps",
         keys: s.id, bars: barsOf(s), when: at ? since(at) : undefined, step: s.id, run: () => onStep(s.id),
         says: s.project?.sections.find(([name]) => name === "Decision")?.[1].replace(/<[^>]*>/g, " ").replace(/&(lt|gt|quot|#39|amp);/g, (_, sign: keyof typeof SIGNS) => SIGNS[sign]),
       }
@@ -124,7 +124,7 @@ export function Palette({ open, onClose, places, actions, onStep, onPhase, onPer
       ...places.map((a) => act(a, "Go to", "go")),
       ...DATA.phases.map((ph): Row => {
         const n = settled(ph)
-        return { id: `phase:${ph.id}`, label: `${num(ph.num)} ${ph.title}`, hint: P && n.written ? `${n.settled}/${n.written} settled` : undefined, keys: ph.id, icon: Layers2, group: "Phases", scope: "phases", run: () => onPhase(ph.id) }
+        return { id: `phase:${ph.id}`, label: numbered(ph), hint: P && n.written ? `${n.settled}/${n.written} settled` : undefined, keys: ph.id, icon: Layers2, group: "Phases", scope: "phases", run: () => onPhase(ph.id) }
       }),
       ...actions.map((a) => act(a, "Actions", "do")),
       ...[...people].map(([name, n]): Row => ({

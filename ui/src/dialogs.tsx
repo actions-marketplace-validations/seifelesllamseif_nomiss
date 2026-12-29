@@ -22,11 +22,11 @@ import { Past, Skills } from "@/past"
 import { Who } from "@/invite"
 import { StartHere } from "@/run"
 import { play } from "@/sound"
-import { StatusIcon } from "@/status"
+import { Num, StatusIcon } from "@/status"
 import { Copied, More, Roll, Slide, TURNS } from "@/swap"
 import { mascot } from "@/mascot"
 import { grows, shows, still, swaps, unfolds } from "@/motion"
-import { DATA, LOOK_BACK, OPEN, P, STATUS, canEdit, canWrite, guest, press, write, linkTo, links, isLocal, removeLocal, nowOf, num, phaseById, phaseOf, reached, settled, stage, stepById, statusOf, steps, waiting, waitsFor, written, type Phase, type Status, type Step, type Version } from "@/data"
+import { DATA, LOOK_BACK, OPEN, P, STATUS, canEdit, canWrite, guest, press, write, linkTo, links, isLocal, removeLocal, nowOf, num, numbered, phaseById, phaseOf, place, reached, settled, stage, stepById, statusOf, steps, waiting, waitsFor, written, type Phase, type Status, type Step, type Version } from "@/data"
 
 export type Tab = "decision" | "guidance" | "connections" | "history" | "details"
 export type Open =
@@ -118,7 +118,7 @@ const TONE: Record<string, string> = {
 export const Empty = ({ children }: { children: React.ReactNode }) => <p className="text-sm leading-6 text-muted-foreground">{children}</p>
 
 export function StepLink({ id, onOpen, detail }: { id: string; onOpen: (id: string) => void; detail?: string }) {
-  const s = stepById.get(id)
+  const s = stepById.get(id), ph = phaseById.get(id.split("/")[0])
   return (
     <button
       type="button"
@@ -127,7 +127,7 @@ export function StepLink({ id, onOpen, detail }: { id: string; onOpen: (id: stri
     >
       <StatusIcon status={s ? statusOf(s) : "unwritten"} className="mt-0.5" />
       <span className="min-w-0 flex-1">
-        <span className="text-muted-foreground tabular-nums">{id.slice(0, 2)}</span> {s?.title ?? id.split("/")[1]}
+        <span className="text-muted-foreground tabular-nums">{ph && num(ph)}</span> {s?.title ?? id.split("/")[1]}
         {detail && <span className="mt-0.5 line-clamp-2 text-xs leading-5 text-muted-foreground">{detail}</span>}
       </span>
     </button>
@@ -429,7 +429,7 @@ function stepPage(step: Step, onOpen: (id: string) => void, onTab: (t: string) =
   const counts: Partial<Record<Tab, number>> = { connections: conns.reduce((n, [, ids]) => n + ids.length, 0), history: step.history.length > 1 ? step.history.length : 0 }
   const facts = [
     P && ["Status", <span key="s" className="inline-flex items-center gap-2"><StatusIcon status={step.status} />{STATUS[step.status]}</span>],
-    ["Phase", <button key="p" type="button" onClick={() => onOpen(ph.id)} className={LINK}>{num(ph.num)} {ph.title}</button>],
+    ["Phase", <button key="p" type="button" onClick={() => onOpen(ph.id)} className={LINK}>{numbered(ph)}</button>],
     step.key && ["Key step", "Yes"],
     step.changeability && ["Change later", <span key="c" className={cn("capitalize", step.changeability === "hard" && "font-medium text-warning")}>{step.changeability}</span>],
     step.ongoing && ["Ongoing", "Yes"],
@@ -520,7 +520,7 @@ function phasePage(ph: Phase, onOpen: (id: string) => void): Page {
   const now = ph.items.length > 0 || !later.length
   return {
     kind: "phase", id: ph.id, title: ph.title, icon: ph === stage ? <Smile className="text-info" /> : <Frame className="text-muted-foreground" />,
-    sub: <>Phase {ph.num} of {DATA.phases.length} / {stands(ph)}{ph.skipped && `: ${ph.skipped}`}
+    sub: <>{place(ph)} / {stands(ph)}{ph.skipped && `: ${ph.skipped}`}
       {P && ph === stage && <span className="block text-foreground">{P.name ? <bdi>{P.name}</bdi> : "The project"} is here</span>}</>,
     tabs: [
       now && ["steps", "Steps", ListChecks, ph.items.length],
@@ -588,11 +588,11 @@ function Skyline({ onOpen }: { onOpen: (id: string) => void }) {
           const blocks = [...ph.items, ...(ph.skipped == null ? ph.waiting ?? [] : [])].sort((a, b) => partOf(a) - partOf(b))
           return (
             <Tip key={ph.id} label={`${ph.title}, ${stands(ph).toLowerCase()}`} offset={6}>
-              <button type="button" onPointerEnter={(e) => { if (e.pointerType !== "touch") play("pluck", i - 5) }} onClick={() => { play("pick", i - 4); onOpen(ph.id) }} aria-label={`${num(ph.num)} ${ph.title}, ${stands(ph).toLowerCase()}`} className="group/tower grid gap-2 self-end rounded-lg p-1 outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
+              <button type="button" onPointerEnter={(e) => { if (e.pointerType !== "touch") play("pluck", i - 5) }} onClick={() => { play("pick", i - 4); onOpen(ph.id) }} aria-label={`${numbered(ph)}, ${stands(ph).toLowerCase()}`} className="group/tower grid gap-2 self-end rounded-lg p-1 outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50">
                 <span className="grid grid-cols-3 gap-0.5 [direction:rtl] rotate-180">
                   {blocks.map((s) => { const [label, , , tone] = PARTS[partOf(s)]; return <span key={s.id} className={cn("aspect-square rounded-[2px] transition-opacity duration-200", tone, ph.skipped != null && "opacity-40", lit && lit !== label && "opacity-15")} /> })}
                 </span>
-                <span className={cn("justify-self-center rounded-full px-1.5 text-xs leading-5 text-muted-foreground tabular-nums", ph === stage && "bg-primary font-medium text-primary-foreground")}>{num(ph.num)}</span>
+                <span className={cn("justify-self-center rounded-full px-1.5 text-xs leading-5 text-muted-foreground tabular-nums", ph === stage && "bg-primary font-medium text-primary-foreground")}><Num ph={ph} /></span>
               </button>
             </Tip>
           )
@@ -636,7 +636,7 @@ function Someone({ who, onOpen }: { who: string; onOpen: (id: string) => void })
         {known?.login && <a href={`https://github.com/${known.login}`} target="_blank" rel="noreferrer" className="w-fit max-w-full truncate font-medium underline-offset-4 hover:underline">github.com/{known.login}</a>}
       </div>
     </section>
-    {theirs.length > 0 && <Row title="Phases" count={theirs.length} stack open><div className="-mx-2 grid grid-cols-1">{theirs.map((ph) => <button key={ph.id} type="button" onClick={() => onOpen(ph.id)} className={OVERVIEW}><span className="w-6 text-muted-foreground tabular-nums">{num(ph.num)}</span>{ph.title}</button>)}</div></Row>}
+    {theirs.length > 0 && <Row title="Phases" count={theirs.length} stack open><div className="-mx-2 grid grid-cols-1">{theirs.map((ph) => <button key={ph.id} type="button" onClick={() => onOpen(ph.id)} className={OVERVIEW}><span className="w-6 text-muted-foreground tabular-nums"><Num ph={ph} /></span>{ph.title}</button>)}</div></Row>}
     <Past onOpen={onOpen} who={who} />
   </>
 }
@@ -676,7 +676,7 @@ function overviewPage(onOpen: (id: string) => void, onTab: (t: string) => void, 
   ].filter(Boolean) as Page["tabs"]
   return {
     kind: "overview", id: "overview", tabs, icon: <Logo />, title: <bdi>{P?.name ?? "nomiss"}</bdi>,
-    sub: P ? (stage ? <>Phase {stage.num} of {DATA.phases.length}{stage !== reached && `, reached ${P.stage}`}<button type="button" onClick={() => onOpen(stage!.id)} className={cn(LINK, "block")}>{stage.title}</button></> : "Not started") : `The blueprint: ${DATA.phases.length} phases, ${written.length} of ${steps.length} steps written`,
+    sub: P ? (stage ? <>{place(stage)}{stage !== reached && `, reached ${P.stage}`}<button type="button" onClick={() => onOpen(stage!.id)} className={cn(LINK, "block")}>{stage.title}</button></> : "Not started") : `The blueprint: ${DATA.phases.length} phases, ${written.length} of ${steps.length} steps written`,
     panes: {
       summary: ["Summary", <>
             {P && (
@@ -700,7 +700,7 @@ function overviewPage(onOpen: (id: string) => void, onTab: (t: string) => void, 
                   const { written: w, settled: n } = settled(ph)
                   return (
                     <button key={ph.id} type="button" onClick={() => onOpen(ph.id)} className={OVERVIEW}>
-                      <span className="w-6 text-muted-foreground tabular-nums">{num(ph.num)}</span>
+                      <span className="w-6 text-muted-foreground tabular-nums"><Num ph={ph} /></span>
                       <span className="min-w-0 flex-1 truncate">{ph.title}</span>
                       {ph === stage && <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">Here</span>}
                       <span className="text-xs text-muted-foreground tabular-nums">{ph.skipped != null ? "Skipped" : !w && ph.waiting?.length ? "Not yet" : P ? `${n}/${w}` : `${w}/${ph.items.length}`}</span>
@@ -719,7 +719,7 @@ function overviewPage(onOpen: (id: string) => void, onTab: (t: string) => void, 
               <div className="-mx-2 grid grid-cols-1">
                 {tooled.map((s) => (
                   <button key={s.id} type="button" onClick={() => onOpen(s.id)} className={OVERVIEW}>
-                    <span className="w-6 shrink-0 text-muted-foreground tabular-nums">{s.id.slice(0, 2)}</span>
+                    <span className="w-6 shrink-0 text-muted-foreground tabular-nums"><Num ph={phaseOf(s.id)} /></span>
                     <span className="min-w-0 flex-1">{s.title}<ToolIcons html={s.tools!} /></span>
                     <span className="text-xs text-muted-foreground tabular-nums">{toolNames(s.tools).length}</span>
                   </button>
@@ -821,8 +821,8 @@ function Path({ open, onOpen, onOverview }: { open: NonNullable<Open>; onOpen: (
   return (
     <nav aria-label="Where you are" className="flex h-11 shrink-0 items-center gap-0.5 border-b bg-popover ps-2 pe-11">
       <button type="button" onClick={onOverview} aria-current={ph ? undefined : "page"} aria-label={`${P?.name ?? "nomiss"}, project overview`} className={cn(CRUMB, ph && "max-sm:shrink-0")}><Logo /><bdi className={cn("truncate", ph && "max-sm:hidden")}>{P?.name ?? "nomiss"}</bdi></button>
-      <Crumb label={ph ? "Other phases" : "Phases"} short={ph && num(ph.num)} name={ph?.title} here={open.kind === "phase"} onGo={() => onOpen(ph!.id)}>
-        {DATA.phases.map((p) => <Pick key={p.id} on={p === ph} icon={<span className="w-5 text-muted-foreground tabular-nums">{num(p.num)}</span>} onClick={() => onOpen(p.id)}>{p.title}</Pick>)}
+      <Crumb label={ph ? "Other phases" : "Phases"} short={ph && num(ph)} name={ph?.title} here={open.kind === "phase"} onGo={() => onOpen(ph!.id)}>
+        {DATA.phases.map((p) => <Pick key={p.id} on={p === ph} icon={<span className="w-5 text-muted-foreground tabular-nums"><Num ph={p} /></span>} onClick={() => onOpen(p.id)}>{p.title}</Pick>)}
       </Crumb>
       {ph && <Crumb label={step ? "Other steps" : "Steps"} name={step?.title} here={!!step}>
         {ph.items.map(pick)}

@@ -13,6 +13,8 @@ The search finds a step by its title first, then by the words of its Decision, t
 
 A name or a picture of a person, wherever it stands, opens all they did on the map; what the reader did is under the name git has for them.
 
+A phase the project added has no number. It goes by its name, wears the mark of a phase where the blueprint's 14 have theirs, and says which phase it comes after (`num`, `numbered` and `place` in ui/src/data.ts).
+
 Lines join a step only while it is picked, to the steps it is connected to. They run through a tie where they leave the card, which the reader can move, add and cut; that stays in their browser, like the phases they moved.
 
 The map keeps to what it was sent to, all of it, a phase or a step: when a panel opens on it, the window changes or the map itself does, it moves so that this stays in view. Moving or zooming it by hand lets go of that, and of an agent one follows.
@@ -30,6 +32,7 @@ The steps depend on each other across phases, and a canvas shows that together w
 
 Turned down:
 
+- An added phase numbered after the one before it, as 01+ (until 0.3.4): the one who made nomiss read it as a part of phase 1, and the same number gave "Phase 1.5 of 15".
 - A fixed panel at the right for the step picked, as the first page had (`view.html`, 68299a7): it took width from the map at all times and gave long guidance a narrow column. Dialogs took its place.
 - Hiding a phase in one browser: each person then saw another map. A phase is skipped in the map itself, for everyone, or the ones that only wait are put away with the eye.
 - Menus and popups over a panel or dialog: they cover what is being decided. A choice opens inside, below its row.

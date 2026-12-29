@@ -5,6 +5,11 @@ checks for updates, and each release on GitHub carries its section.
 
 ## 0.3.5
 
+- **A phase you add is a phase of its own.** The map called it 01+ and its
+  window Phase 1.5 of 15, as if it were a part of phase 1, and its steps had two
+  stray letters before their names. It goes by its name now, with the mark of a
+  phase where the others have their number, on the map, in lists and in exports,
+  and the last phase is 14 of 14 again.
 - **You keep your place when the list of languages closes.** In Safari and
   Firefox, too, the keyboard is still in the export window then.
 

@@ -10,7 +10,7 @@ import { OneOf } from "@/one-of"
 import { useActivity } from "@/agents"
 import { Wrong } from "@/ask"
 import { bloom as flower } from "@/bloom"
-import { StatusIcon } from "@/status"
+import { Num, StatusIcon } from "@/status"
 import { blocks, bullets, isCode, sections } from "@/lib/text"
 import { cn, compare } from "@/lib/utils"
 import { fades, swaps } from "@/motion"
@@ -19,7 +19,7 @@ import { setAgent, useStarting } from "@/run"
 import { Fold, Segmented, Switch } from "@/settings"
 import { readPrefs, setPref, usePrefs } from "@/prefs"
 import { called, lacks, loadWords, outOf, own, setOut, spoken, tongues, translate, translator, translators, type Tongue } from "@/words"
-import { CURRENT, DATA, OPEN, P, STATUS, at, fedBy, neededBy, num, phaseById, phaseOf, statusAt, stepById, steps, useMap, versionsOf, sentMap, server, type Phase, type Snap, type Status, type Step } from "@/data"
+import { CURRENT, DATA, OPEN, P, STATUS, at, fedBy, neededBy, numbered, phaseById, phaseOf, statusAt, stepById, steps, useMap, versionsOf, sentMap, server, type Phase, type Snap, type Status, type Step } from "@/data"
 
 const scopeSteps = (scope: string) => (!scope ? steps : stepById.has(scope) ? [stepById.get(scope)!] : phaseById.get(scope)!.items)
 const scopeName = (scope: string, on: Tongue) => {
@@ -27,7 +27,7 @@ const scopeName = (scope: string, on: Tongue) => {
   const s = stepById.get(scope)
   if (s) return on.name(s)
   const ph = phaseById.get(scope)!
-  return `${num(ph.num)} ${on.name(ph)}`
+  return numbered(ph, on.name(ph))
 }
 const brand = () => P?.name ?? "Blueprint"
 const open = (s: Step, v: Snap) => OPEN.has(statusAt(s, v)) || statusAt(s, v) === "unwritten"
@@ -161,7 +161,7 @@ function graphSvg(scope: string, v: Snap, changed: Set<string> | null, on: Tongu
       if (P) out += write(both((on) => settledText(steps, v, on)), 0, 46, 14, { fill: C.muted })
       top = height = 84
     }
-    const heads = phases.map((ph) => [...lines((on) => `${num(ph.num)} ${on.name(ph)}`, W, 13, { weight: 600 }), ...lines((on) => countText(ph, v, on), W, 11, { fill: C.muted })])
+    const heads = phases.map((ph) => [...lines((on) => numbered(ph, on.name(ph)), W, 13, { weight: 600 }), ...lines((on) => countText(ph, v, on), W, 11, { fill: C.muted })])
     phases.forEach((ph, i) => {
       const x = (i % across) * (W + GAP), later = ph.skipped == null ? ph.waiting?.length ?? 0 : 0, first = i - (i % across)
       if (i && i === first) top = height + 40
@@ -214,7 +214,7 @@ async function downloadPng(svg: string, name: string) {
 const markdown = (scope: string, says: Tongue[]) => says.map((on) => {
   const out = [`# ${scopeName(scope, on)}`], state = (s: Step) => on.t(STATUS[statusAt(s, CURRENT)])
   for (const ph of stepById.has(scope) ? [] : scope ? [phaseById.get(scope)!] : DATA.phases) {
-    if (!scope) out.push(`\n## ${num(ph.num)} ${on.name(ph)}`)
+    if (!scope) out.push(`\n## ${numbered(ph, on.name(ph))}`)
     for (const s of ph.items) out.push(`\n### ${on.name(s)} (${state(s)})`, whole(body(at(s, CURRENT)?.text ?? ""), on))
   }
   const one = stepById.get(scope)
@@ -252,7 +252,7 @@ const scopeKind = (scope: string) => {
   const s = stepById.get(scope)
   if (s) return `the ${s.title} step`
   const ph = phaseById.get(scope)!
-  return `phase ${Math.floor(ph.num)}, ${ph.title}`
+  return ph.mine ? `the ${ph.title} phase` : `phase ${ph.num}, ${ph.title}`
 }
 export { scopeKind }
 
@@ -319,7 +319,7 @@ function Doc({ scope, v, base, says, first }: { scope: string; v: Snap; base: Sn
   /** A list: in one language it runs on beside itself, and in two each of its lines stays beside the other. */
   const rows = <T extends { id: string }>(all: T[], each: (x: T, on: Tongue) => ReactNode) =>
     (two ? all.map((x) => [x]) : [all]).map((some) => row((on) => <ul>{some.map((x) => <li key={x.id}>{each(x, on)}</li>)}</ul>, undefined, some[0]?.id))
-  const contents = pages && !scope && <div className="phases">{rows(phases, (ph, on) => <><b>{num(ph.num)}</b>{on.name(ph)}<span>{countText(ph, newer, on)}</span></>)}</div>
+  const contents = pages && !scope && <div className="phases">{rows(phases, (ph, on) => <><b><Num ph={ph} /></b>{on.name(ph)}<span>{countText(ph, newer, on)}</span></>)}</div>
   return (
     <article className={cn("paper", two && "two")} dir={says[0].rtl ? "rtl" : undefined}>
       {pages && !scope ? (
@@ -357,7 +357,7 @@ function Doc({ scope, v, base, says, first }: { scope: string; v: Snap; base: Sn
             {pages && (
               <div className="opener">
                 {bloom(items, "#171717")}
-                <p className="number">{num(ph.num)}</p>
+                <p className="number"><Num ph={ph} /></p>
                 {row((on) => <>
                   <h2>{on.name(ph)}</h2>
                   <Lead html={ph.body} on={on} say={ph.mine ? on.say : on.t} />
@@ -366,7 +366,7 @@ function Doc({ scope, v, base, says, first }: { scope: string; v: Snap; base: Sn
                 {rows(items, (s, on) => <><StatusIcon status={statusAt(s, newer)} />{on.name(s)}</>)}
               </div>
             )}
-            {!pages && !one && row((on) => <h2>{num(ph.num)} {on.name(ph)}</h2>)}
+            {!pages && !one && row((on) => <h2>{numbered(ph, on.name(ph))}</h2>)}
             {full.map((s) => (
               <div key={s.id} className="step">
                 {(!one || base) && row((on) => <h3><StatusIcon status={statusAt(s, newer)} />{on.name(s)}<span>{change(s, on)}</span></h3>)}
@@ -495,7 +495,7 @@ function Export({ initial, wants, onMade }: { initial: string; wants?: Kind; onM
   const [plain] = useMemo(() => tongues(), [])
   const scopes = [
     { value: "", label: P ? "Whole map" : "Whole blueprint" },
-    ...DATA.phases.flatMap((ph) => [{ value: ph.id, label: `${num(ph.num)} ${ph.title}`, head: true }, ...ph.items.map((s) => ({ value: s.id, label: s.title, under: true }))]),
+    ...DATA.phases.flatMap((ph) => [{ value: ph.id, label: numbered(ph), head: true }, ...ph.items.map((s) => ({ value: s.id, label: s.title, under: true }))]),
   ]
   const vItems = versions.map((x, i) => ({ value: String(i), label: label(x, plain) }))
   const bItems = [{ value: "-1", label: "Nothing" }, ...vItems.filter((x) => Number(x.value) !== vi)]

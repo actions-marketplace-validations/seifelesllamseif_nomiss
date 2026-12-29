@@ -203,6 +203,7 @@
   & .cover + section .opener, & section:first-child .opener { break-before: auto; }
   & .opener > img { position: absolute; top: 0; inset-inline-end: 0; width: 52mm; }
   & .number { margin-block-end: 18pt; margin-inline-start: -0.06em; font-size: 150pt; font-weight: 700; line-height: 0.8; letter-spacing: -0.06em; color: #ebebeb; }
+  & .number svg { display: block; width: 0.8em; height: 0.8em; }
   & .opener h2 { font-size: 34pt; letter-spacing: -0.035em; text-wrap: balance; }
   & .count { margin-top: 34pt; font-weight: 600; }
   & .count > div { padding-bottom: 7pt; border-bottom: 1.25pt solid #171717; }

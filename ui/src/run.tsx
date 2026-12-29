@@ -14,12 +14,12 @@ import { play } from "@/sound"
 import { More, Slide } from "@/swap"
 import { later } from "@/later"
 import { clock, cn, plural, stored, tokens } from "@/lib/utils"
-import { DATA, OPEN, P, STATUS, canWrite, derive, isAuto, key, num, phaseById, phaseOf, nowOf, stage, stepById, steps, useMap, write, type Step } from "@/data"
+import { DATA, OPEN, P, STATUS, canWrite, derive, isAuto, key, numbered, phaseById, phaseOf, nowOf, stage, stepById, steps, useMap, write, type Step } from "@/data"
 
 /** A step an agent can do something about: open, or decided and no longer sure to hold. */
 const canStart = (s: Step) => canWrite && !!P && !s.local && (OPEN.has(nowOf(s)) || (!!s.project && !!(s.stale || s.changed)))
 
-const label = (s: Step) => `${num(phaseOf(s.id).num)} ${s.title}`
+const label = (s: Step) => numbered(phaseOf(s.id), s.title)
 
 /** Something an agent can be started on. */
 interface Offer { title: string; hint?: string; steps?: string[]; job?: "map" | "questions"; /** The steps it comes to, where those are not the ones it starts with. */ on?: string[] }

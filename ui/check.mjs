@@ -209,6 +209,15 @@ async function writing() {
   await page.getByRole("dialog").getByRole("button", { name: "Add phase" }).click()
   await page.locator("[id='f:data-migration']").waitFor()
   assert.ok(readFileSync(join(dir, "map/data-migration/_phase.md"), "utf8").includes(what))
+  // It goes by its name: "08+" and "Phase 8.5 of 15" made it a part of the phase before it.
+  writeFileSync(join(dir, "map/data-migration/orders.md"), "---\ntitle: Orders\nstatus: not-started\n---\n")
+  await page.locator("[id='n:data-migration/orders']").waitFor()
+  assert.equal(await page.locator("[id='f:data-migration']").getAttribute("aria-label"), "Data migration")
+  await page.locator("[id='f:data-migration'] [data-title]").focus()
+  await page.keyboard.press("Enter")
+  await page.getByRole("dialog").getByText(/^After phase \d+ \/ /).waitFor()
+  assert.match(await page.getByRole("dialog").getByRole("button", { name: /Orders/ }).last().innerText(), /^Orders/)
+  await page.keyboard.press("Escape")
 
   // Words that were heard are kept when the listening breaks off, or the note cannot be saved.
   const dictate = async () => {

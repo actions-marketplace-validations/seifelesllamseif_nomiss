@@ -7,6 +7,7 @@ import { Bloom, breathing } from "@/bloom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Num } from "@/status"
 import { DATA, guest, num, outOfScope, phaseById, stepById, useMap, write, type Phase } from "@/data"
 import { cn } from "@/lib/utils"
 import { fades, swaps, unfolds } from "@/motion"
@@ -17,7 +18,7 @@ import { Tip } from "@/tip"
 
 /** What someone may do. It opens `Phases` below its row, in the panel: nothing covers who has access. */
 function May({ name, phases, open, onOpen }: { name: string; phases: string[]; open: boolean; onOpen: (open: boolean) => void }) {
-  const says = phases.length > 1 ? `${phases.length} phases` : phases.length ? `Phase ${num(phaseById.get(phases[0])?.num ?? 0)}` : "Can view"
+  const one = phaseById.get(phases[0]), says = phases.length > 1 ? `${phases.length} phases` : one ? one.mine ? one.title : `Phase ${num(one)}` : "Can view"
   return (
     <Button type="button" variant="ghost" size="sm" aria-expanded={open} aria-label={`${name}: ${says}`} onClick={() => onOpen(!open)} className="shrink-0 gap-1 px-2 font-normal text-muted-foreground tabular-nums">
       {says}<ChevronDown className={cn("size-3.5 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
@@ -36,7 +37,7 @@ function Phases({ name, phases, onChange, onRemove }: { name: string; phases: st
         const on = phases.includes(ph.id)
         return (
           <button key={ph.id} type="button" aria-pressed={on} title={ph.title} onClick={() => onChange(on ? phases.filter((id) => id !== ph.id) : [...phases, ph.id])} className={row}>
-            <Swap on={on} from={<span className="text-muted-foreground tabular-nums">{num(ph.num)}</span>} to={<Check className="size-3.5" />} /><span className="min-w-0 flex-1 truncate">{ph.title.split(" and ")[0]}</span>{ph.who && !on && <Face name={ph.who} className="size-4" />}
+            <Swap on={on} from={<span className="text-muted-foreground tabular-nums"><Num ph={ph} /></span>} to={<Check className="size-3.5" />} /><span className="min-w-0 flex-1 truncate">{ph.title.split(" and ")[0]}</span>{ph.who && !on && <Face name={ph.who} className="size-4" />}
           </button>
         )
       })}
@@ -134,7 +135,7 @@ export function StepPerson({ id }: { id: string }) {
 /** Top bar of a guest: what they may do here. */
 export function GuestNote() {
   useMap()
-  const mine = DATA.phases.filter((ph) => DATA.guest!.phases.includes(ph.id)).map((ph) => num(ph.num)).join(", ")
+  const mine = DATA.phases.filter((ph) => DATA.guest!.phases.includes(ph.id)).map((ph) => num(ph) || ph.title).join(", ")
   const choose = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0], pic = file && await createImageBitmap(file).catch(() => null)
     if (!pic) return

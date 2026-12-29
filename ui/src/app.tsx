@@ -35,7 +35,7 @@ import { Home, useCompany } from "@/nod"
 import { said } from "@/past"
 import { usePrefs } from "@/prefs"
 import { StatusLegend } from "@/legend"
-import { CURRENT, DATA, OPEN, P, canWrite, guest, changedIn, derive, differsNow, idle, linkTo, load, server, stopServer, write, num, outOfScope, phaseById, phaseOf, reached, stage, stepById, statusOf, versionsOf, steps, useMap, useViewing, viewAt } from "@/data"
+import { CURRENT, DATA, OPEN, P, canWrite, guest, changedIn, derive, differsNow, idle, linkTo, load, server, stopServer, write, numbered, outOfScope, place, phaseById, phaseOf, reached, stage, stepById, statusOf, versionsOf, steps, useMap, useViewing, viewAt } from "@/data"
 import { play } from "@/sound"
 import { toggleTheme, useDark } from "@/theme"
 
@@ -46,7 +46,7 @@ const OPEN_KEY = "nomiss-open:" + location.pathname
 const MIN_KEY = "nomiss-min"
 const PAGE_KEY = "nomiss-page:" + location.pathname
 const known = (id: string) => stepById.has(id) || isPhase(id)
-const stageText = () => P ? (stage ? `Phase ${stage.num} of ${DATA.phases.length} / ${stage.title}${stage !== reached ? `, reached ${P.stage}` : ""}` : "Not started") : "The blueprint"
+const stageText = () => P ? (stage ? `${place(stage)} / ${stage.title}${stage !== reached ? `, reached ${P.stage}` : ""}` : "Not started") : "The blueprint"
 
 /** nomiss starts again on another version, and the page waits for it. */
 let updating = false
@@ -272,7 +272,7 @@ export function App() {
     { id: "p:overview", label: "Overview", icon: FileText, keys: "project summary", run: overview },
     ...(P ? [{ id: "p:history", label: "History", icon: History, keys: "log activity who did what changes past", run: openHistory }] : []),
     ...(hasIdea() ? [{ id: "p:idea", label: "Idea", icon: Flower, keys: "page flower problem noguess", run: () => page(true) }, { id: "p:map", label: "Lifecycle", icon: Route, keys: "page map phases steps", run: () => page(false) }] : []),
-    { id: "p:here", label: stage ? `Phase ${stage.num}` : "Start", icon: Target, keys: "current here you are", run: onMap(goHere) },
+    { id: "p:here", label: stage ? stageName("Phase") : "Start", icon: Target, keys: "current here you are", run: onMap(goHere) },
     { id: "p:fit", label: "Whole map", icon: Maximize, keys: "zoom fit all", shortcut: `${SHIFT}1`, run: onMap(fitAll) },
     { id: "p:open", label: "Still open", icon: CircleAlert, keys: "missed open filter", run: onMap(() => setFilter("open")) },
     { id: "p:key", label: "Key steps", icon: Star, keys: "key filter", run: onMap(() => setFilter("key")) },
@@ -527,12 +527,13 @@ function Viewing({ min }: { min: boolean }) {
   )
 }
 
-const toHere = () => stage ? `Go to phase ${stage.num}` : "See everything"
+const stageName = (word: string) => stage!.mine ? stage!.title : `${word} ${stage!.num}`
+const toHere = () => stage ? `Go to ${stageName("phase")}` : "See everything"
 /** Back to the phase the project is in. There already, it is a lit icon, as in a maps app. */
 function GoButton() {
   const here = useHere(), label = toHere()
   return (
-    <Tip label={here ? `You are at phase ${stage!.num}` : label}>
+    <Tip label={here ? `You are at ${stageName("phase")}` : label}>
       <Button variant={canWrite || here ? "ghost" : "default"} aria-label={label} aria-current={here ? "location" : undefined} onClick={goHere} className={cn("gap-0 px-2", here && "text-info hover:text-info")}>
         <Target />
         <Slide on={!here} className={cn(canWrite && "max-sm:hidden")}><span className="ps-2 pe-1">{label}</span></Slide>
@@ -636,7 +637,7 @@ function Sidebar({ min, idea, onPage, selected, onToggle, onOverview, onSearch, 
                       </CollapsibleTrigger>
                       <button type="button" id={"l:" + ph.id} data-selected={selected === ph.id || undefined} onClick={() => { onSelect(ph.id); if (!isOpen) toggle() }} className={cn(row, "ps-1", outOfScope(ph) && "text-muted-foreground")}>
                         {ph === stage ? <Smile className="size-4 shrink-0 text-info" /> : <Frame className="size-4 shrink-0 text-muted-foreground" />}
-                        <span className="min-w-0 flex-1 text-pretty wrap-anywhere">{num(ph.num)} {ph.title}{ph === stage && <span className="sr-only">, you are here</span>}</span>
+                        <span className="min-w-0 flex-1 text-pretty wrap-anywhere">{numbered(ph)}{ph === stage && <span className="sr-only">, you are here</span>}</span>
                       </button>
                     </div>
                     <CollapsibleContent><div className="flex flex-col gap-0.5 py-0.5">

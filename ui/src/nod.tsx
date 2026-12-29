@@ -31,7 +31,7 @@ derive(() => {
   const turned = had.size ? steps.filter(({ id }) => !!had.get(id)?.[0] !== isDone(id)) : [], closed = turned.find(({ id }) => isDone(id))
   if (closed) {
     const phase = phaseOf(closed.id)
-    mascot.does("glad", phase.items.every((s) => !OPEN.has(nowOf(s))) ? `Phase ${num(phase.num)} is done` : "Well done")
+    mascot.does("glad", phase.items.every((s) => !OPEN.has(nowOf(s))) ? `${phase.mine ? phase.title : `Phase ${num(phase)}`} is done` : "Well done")
   } else if (turned.length) mascot.does("oops", "Oops")
   else if (steps.some(({ id }) => (had.get(id)?.[1] ?? 99) < has.get(id)![1])) mascot.does("clap")
 })

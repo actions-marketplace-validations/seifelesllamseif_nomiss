@@ -185,7 +185,11 @@ export async function load() {
 
 export const statusOf = (s: Step): Status => (P || s.status === "unwritten" ? s.status : "not-started")
 
-export const num = (n: number) => String(Math.floor(n)).padStart(2, "0") + (Number.isInteger(n) ? "" : "+")
+/** A phase's number. One the project added has none, and its `num` says only where it stands: "01+" read as a part of phase 1. */
+export const num = (p: Phase) => (p.mine ? "" : String(p.num).padStart(2, "0"))
+/** A phase, or a step of it, after that number. */
+export const numbered = (p: Phase, name = p.title) => (p.mine ? name : `${num(p)} ${name}`)
+export const place = (p: Phase) => (p.mine ? `After phase ${Math.floor(p.num)}` : `Phase ${p.num} of ${DATA.phases.findLast((x) => !x.mine)!.num}`)
 
 export const outOfScope = (p: Phase) => p.skipped != null
 export const settled = (p: Phase) => {

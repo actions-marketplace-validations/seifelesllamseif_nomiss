@@ -3,7 +3,7 @@ import { Frame } from "@/icons"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { OneOf } from "@/one-of"
-import { DATA, addPhase, canWrite, num, stage, write } from "@/data"
+import { DATA, addPhase, canWrite, numbered, stage, write } from "@/data"
 
 export const AddPhaseDialog = ({ open, onClose }: { open: boolean; onClose: () => void }) => (
   <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -32,7 +32,7 @@ function NewPhase({ onClose }: { onClose: () => void }) {
           </div>
           {error && <p role="alert" className="px-3 py-1 text-destructive first-letter:uppercase">{error}</p>}
           <div className="flex flex-wrap items-center justify-between gap-2 p-1">
-            <OneOf before="After" list={AFTER.map((p) => ({ value: p.id, label: `${num(p.num)} ${p.title}` }))} value={after} onPick={setAfter} />
+            <OneOf before="After" list={AFTER.map((p) => ({ value: p.id, label: numbered(p) }))} value={after} onPick={setAfter} />
             <Button type="submit" size="lg" disabled={!title.trim()} className="ms-auto px-3.5">Add phase</Button>
           </div>
         </form>

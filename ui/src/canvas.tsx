@@ -4,11 +4,11 @@ import { StepPerson } from "@/invite"
 import { StartPill, tell } from "@/run"
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 import { cn, stored } from "@/lib/utils"
-import { StatusIcon } from "@/status"
+import { Num, StatusIcon } from "@/status"
 import { ChevronDown } from "lucide-react"
 import { Plus, Star, Undo2 } from "@/icons"
 import { Face } from "@/avatar"
-import { DATA, OPEN, idle, type Phase, type Step, P, STATUS, addStep, canEdit, canWrite, guest, derive, outOfScope, write, differsNow, links, nowOf, num, phaseById, settled, stage, stepById, statusOf, steps, type Status } from "@/data"
+import { DATA, OPEN, idle, type Phase, type Step, P, STATUS, addStep, canEdit, canWrite, guest, derive, outOfScope, write, differsNow, links, nowOf, numbered, phaseById, settled, stage, stepById, statusOf, steps, type Status } from "@/data"
 import { TONES, setPref, usePrefs } from "@/prefs"
 import { play } from "@/sound"
 import { ties, type Ends, type Kept } from "@/ties"
@@ -522,7 +522,7 @@ export const World = memo(function World({ selected, filter, onStep, onPhase, fi
           )
         }
         return (
-          <section key={ph.id} id={"f:" + ph.id} aria-label={`${num(ph.num)} ${ph.title}`} style={{ left: layout[ph.id]?.x ?? 0, top: layout[ph.id]?.y ?? 0 }} className={cn("group/phase relative flex flex-col gap-2 rounded-xl data-dragging:z-10 data-dragging:outline-2 data-dragging:outline-offset-8 data-dragging:outline-ring", outOfScope(ph) && "hatched -m-3 p-3")}>
+          <section key={ph.id} id={"f:" + ph.id} aria-label={numbered(ph)} style={{ left: layout[ph.id]?.x ?? 0, top: layout[ph.id]?.y ?? 0 }} className={cn("group/phase relative flex flex-col gap-2 rounded-xl data-dragging:z-10 data-dragging:outline-2 data-dragging:outline-offset-8 data-dragging:outline-ring", outOfScope(ph) && "hatched -m-3 p-3")}>
             <button
               type="button"
               data-hit
@@ -533,7 +533,7 @@ export const World = memo(function World({ selected, filter, onStep, onPhase, fi
               className={cn("absolute bottom-full left-0 flex w-[calc(100%*min(var(--z,1),1))] group-data-far/world:w-[calc((100%+5rem)*min(var(--z,1),1))] origin-bottom-left scale-[calc(1/min(var(--z,1),1))] flex-col items-start gap-1.5 rounded-md pb-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50", outOfScope(ph) && "left-3")}
             >
               <span className="max-w-full text-sm font-medium text-pretty text-muted-foreground group-hover/phase:text-foreground group-data-far/world:line-clamp-3 group-data-far/world:text-[13px] group-data-far/world:leading-4 in-data-hover:text-foreground in-data-selected:text-foreground">
-                {num(ph.num)} <span className="group-data-tiny/world:hidden">{ph.title}</span> <PhaseAgents id={ph.id} />
+                <Num ph={ph} /> <span className="group-data-tiny/world:hidden">{ph.title}</span> <PhaseAgents id={ph.id} />
               </span>
               <span className="flex max-w-full items-center gap-2 group-data-far/world:hidden">
                 {here && <span className="pulse shrink-0 whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">You are here</span>}

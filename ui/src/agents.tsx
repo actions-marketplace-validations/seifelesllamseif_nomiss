@@ -3,7 +3,7 @@ import { bare, clock, cn, plural, stored, tokens } from "@/lib/utils"
 import { fades, smooth, swaps, unfolds } from "@/motion"
 import { StatusIcon } from "@/status"
 import { Slide, TURNS } from "@/swap"
-import { DATA, STATUS, isAuto, canWrite, guest, load as loadMap, num, phaseById, nowOf, stepById, useMap, write } from "@/data"
+import { DATA, STATUS, isAuto, canWrite, guest, load as loadMap, numbered, phaseById, nowOf, stepById, useMap, write } from "@/data"
 import { faces } from "@/avatar"
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
@@ -124,7 +124,7 @@ export const LABEL: Record<AgentState, string> = { thinking: "Thinking", writing
 const ago = (ms: number) => ms < 60e3 ? "just now" : ms < 3600e3 ? `${Math.floor(ms / 60e3)}m ago` : `${Math.floor(ms / 3600e3)}h ago`
 export const stepName = (id: string | null) => {
   const s = id ? stepById.get(id) : undefined, ph = id ? phaseById.get(id.split("/")[0]) : undefined
-  return s && ph ? `${num(ph.num)} ${s.title}` : id ?? "the map"
+  return s && ph ? numbered(ph, s.title) : id ?? "the map"
 }
 
 // The 8-point star from the motion study: four long petals, four short, a dot in the middle.

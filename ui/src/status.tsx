@@ -1,6 +1,7 @@
 import { Ban, Circle, CircleAlert, CircleCheck, CircleDotDashed, CircleDashed, CircleEllipsis, CircleMinus, Contrast, FileWarning, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { Status } from "@/data"
+import { Frame } from "@/icons"
+import { num, type Phase, type Status } from "@/data"
 
 const ICON: Record<Status, [LucideIcon, string]> = {
   done: [CircleCheck, "text-success"],
@@ -20,3 +21,6 @@ export function StatusIcon({ status, className }: { status: Status; className?: 
   const [Icon, tone] = ICON[status]
   return <Icon aria-hidden className={cn("size-4 shrink-0", tone, className)} />
 }
+
+/** Where a phase has its number: one the project added wears the mark of a phase there. */
+export const Num = ({ ph }: { ph: Phase }) => num(ph) || <Frame aria-hidden className="inline size-3.5" />
