@@ -8,9 +8,6 @@ use std::collections::BTreeSet;
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// As many as the page is sent.
-const LAST: usize = 1000;
-
 /// The folder it may write in, and the file. Two maps in one repository have their own.
 pub fn file(project: &Path) -> io::Result<(PathBuf, PathBuf)> {
     if let Some(said) = git::output(project, &["rev-parse", "--git-common-dir", "--show-prefix"]) {
@@ -28,7 +25,7 @@ pub fn add(project: &Path, records: &[String]) -> io::Result<()> {
     append_in(&root, &file, &records.iter().map(|r| format!("{r}\n")).collect::<String>())
 }
 
-/// The last of it, newest first. An agent kept from writing in the git folder has only its report in the temp folder,
+/// All of it, newest first. An agent kept from writing in the git folder has only its report in the temp folder,
 /// which is emptied now and then: what is there and not here yet is taken over.
 // ponytail: never shortened, and read whole; a line is about 100 bytes, so years of work are a few MB.
 pub fn all(project: &Path) -> Vec<Value> {
@@ -40,8 +37,12 @@ pub fn all(project: &Path) -> Vec<Value> {
         lines.extend(new);
     }
     let mut seen = BTreeSet::new();
-    let mut records: Vec<Value> = lines.into_iter().filter(|line| seen.insert(line.clone())).filter_map(|line| serde_json::from_str(&line).ok()).filter(|r: &Value| r["at"].is_u64()).collect();
+    newest_first(lines.into_iter().filter(|line| seen.insert(line.clone())).filter_map(|line| serde_json::from_str(&line).ok()).filter(|r: &Value| r["at"].is_u64()).collect())
+}
+
+/// Of two at one moment, the one written later comes first.
+pub fn newest_first(mut records: Vec<Value>) -> Vec<Value> {
+    records.reverse();
     records.sort_by_key(|record| std::cmp::Reverse(record["at"].as_u64()));
-    records.truncate(LAST);
     records
 }

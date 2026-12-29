@@ -3,8 +3,11 @@
 //! answer differ. Opt-in (a question when the map is made, or `nomiss init --agents`): the git pre-commit hook and CI cover every agent without it.
 use crate::activity::{self, Did, State};
 use crate::check::{MAY_BE_WRONG, behind_on, check, uncommitted};
+use crate::helpers::clock::ms;
 use crate::helpers::fs::write_in;
+use crate::helpers::git;
 use crate::helpers::path::user_home;
+use crate::log;
 use crate::server::{FROM_THE_MAP, run_by_an_agent};
 use crate::skills;
 use crate::store::{Blueprint, Project};
@@ -52,14 +55,44 @@ fn reason(event: &Value, host: &str) -> Option<String> {
 }
 
 /// The skills the session opened by its own means, which no command of nomiss saw: they are in its transcript, an event a
-/// line. A host that writes it another way shows none.
+/// line. Each goes on record once for a piece of work, at the moment its call came back and on the step it was on. A
+/// host that writes it another way shows none.
 fn note_skills(dir: &Path, transcript: &Path, host: &str) {
-    let work = activity::work(dir, host);
-    let Some(file) = fs::File::open(transcript).ok().filter(|_| !work.is_empty()) else { return };
-    let calls = BufReader::new(file).lines().map_while(Result::ok).filter(|line| line.contains("\"tool_use\"")).filter_map(|line| serde_json::from_str::<Value>(&line).ok());
-    let opened: BTreeSet<String> = calls.flat_map(|event| event["message"]["content"].as_array().cloned().unwrap_or_default()).filter_map(|part| skills::opened(part["name"].as_str()?, &part["input"])).collect();
-    for name in opened.iter().filter(|name| !work.iter().any(|r| r["used"] == name.as_str())) {
-        let _ = activity::report(dir, host, State::Used(name, Did::Opened));
+    let Some(file) = fs::File::open(transcript).ok().filter(|_| !activity::work(dir, host).is_empty()) else { return };
+    let (mut history, tree) = (log::all(dir), json!(git::worktree(dir)));
+    history.retain(|r| r["agent"] == host && r["tree"] == tree);
+    // When it named each step, and when each piece of work ended. What it opened after that is for the next one.
+    // ponytail: told apart by the time alone, so a clock set back past an end files what is opened after it under the
+    // piece before, until the clock is past that end again. The order the history was written in survives that.
+    let (steps, ends): (Vec<_>, Vec<_>) = history.iter().rev().filter(|r| r["used"].is_null()).partition(|r| r["state"] == "working");
+    let work = |at| ends.partition_point(|end| end["at"].as_u64() <= at);
+    // One it only judged so far was opened all the same.
+    let mut noted: BTreeSet<_> = history.iter().filter(|r| r["helped"].is_null()).filter_map(|r| Some(format!("{} {}", r["used"].as_str()?, work(r["at"].as_u64())))).collect();
+    // An opening counts when its call came back, as one command may end a piece of work and then open a skill; one that
+    // never came back, when it was made.
+    let (mut opened, mut waiting): (Vec<_>, Vec<(String, String, u64)>) = (vec![], vec![]);
+    for line in BufReader::new(file).lines().map_while(Result::ok) {
+        if !line.contains("\"tool_use\"") && !waiting.iter().any(|(id, ..)| line.contains(id.as_str())) { continue }
+        let Ok(event) = serde_json::from_str::<Value>(&line) else { continue };
+        // A host repeats earlier calls in lines without a time.
+        let Some(at) = event["timestamp"].as_str().and_then(ms) else { continue };
+        for part in event["message"]["content"].as_array().into_iter().flatten() {
+            if let Some(name) = part["name"].as_str().and_then(|tool| skills::opened(tool, &part["input"])) {
+                match part["id"].as_str() { Some(id) => waiting.push((id.into(), name, at)), None => opened.push((name, at)) }
+            } else if let Some(call) = waiting.iter().position(|(id, ..)| part["tool_use_id"] == id.as_str()) {
+                opened.push((waiting.swap_remove(call).1, at));
+            }
+        }
+    }
+    opened.extend(waiting.into_iter().map(|(_, name, at)| (name, at)));
+    opened.sort_by_key(|&(_, at)| at);
+    for (name, at) in opened {
+        if noted.insert(format!("{name} {}", work(Some(at)))) {
+            // The step it was on in this work, or else the first it named for it.
+            let last = steps.partition_point(|step| step["at"].as_u64() <= Some(at)).saturating_sub(1);
+            let step = steps[last..].iter().find(|step| work(step["at"].as_u64()) == work(Some(at))).and_then(|step| step["step"].as_str());
+            let _ = activity::report(dir, host, State::Used(&name, Did::Found { at, step }));
+        }
     }
 }
 

@@ -21,6 +21,14 @@ checks for updates, and each release on GitHub carries its section.
   work is no longer shown as Can view after a slow answer.
 - **You keep your place when the list of languages closes.** In Safari and
   Firefox, too, the keyboard is still in the export window then.
+- **An agent answers for a skill once, and the map counts it once.** One that
+  did several pieces of work in a session was asked again, at the end of each,
+  what every skill it had opened since the start had changed, and the map
+  counted it as used again. Now it is asked about those it opened since its
+  last piece ended, and the map shows each of them once for that, at the time
+  and the step it was opened.
+- **History counts an agent's tokens once.** After some 600 reports in one
+  place, the tokens of a piece of work already done could be added up twice.
 
 ## 0.3.4 (2026-12-28)
 

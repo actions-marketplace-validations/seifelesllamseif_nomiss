@@ -27,6 +27,11 @@ pub fn unreadable(dir: &Path) -> bool {
     dir.ancestors().any(|d| d.join(".git").exists()) && output(dir, &["rev-parse", "--git-dir"]).is_none()
 }
 
+/// The name of a checkout that `git worktree add` made, and none for the first.
+pub fn worktree(dir: &Path) -> Option<String> {
+    re!(r"/worktrees/([^/\r\n]+)\s*$").captures(&output(dir, &["rev-parse", "--git-dir"])?).map(|found| found[1].to_string())
+}
+
 pub fn github(dir: &Path) -> Option<String> {
     let url = output(dir, &["remote", "get-url", "origin"])?;
     // At GitHub itself: an address that only has its name in it is some other server's, and its repository nobody's business.

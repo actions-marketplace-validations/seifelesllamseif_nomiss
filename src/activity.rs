@@ -1,14 +1,18 @@
 //! What agents say they are working on, kept outside the project so nothing lands in git.
 use crate::helpers::clock::now_ms;
 use crate::helpers::fs::own_temp;
+use crate::helpers::git;
 use crate::helpers::text::cut;
 use crate::log;
 use serde_json::{Map, Value};
+use std::collections::BTreeSet;
 use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+// ponytail: some 500 bytes stay of each agent, so past about 120 of them in one checkout every report shortens the file
+// again, 0.5 s at 300. Fold only once it has doubled since the last time, if that many ever work in one place.
 const FOLD_PAST_BYTES: u64 = 64 * 1024;
 
 /// One file per project: the end of its path to read, and a number of the whole path, so that no two share one,
@@ -22,6 +26,8 @@ pub fn file(project: &Path) -> io::Result<PathBuf> {
 
 pub enum Did<'a> {
     Opened,
+    /// Opened by its own means, at this moment and on this step: its session shows it only afterwards.
+    Found { at: u64, step: Option<&'a str> },
     /// It says that it follows it already.
     Said,
     /// What it did for the work, and whether the agent turned it off for that.
@@ -43,18 +49,32 @@ pub enum State<'a> {
 pub fn report(project: &Path, agent: &str, state: State) -> io::Result<()> {
     let path = file(project)?;
     if fs::metadata(&path).is_ok_and(|m| m.len() > FOLD_PAST_BYTES) {
-        let folded: String = current(project).iter().map(|r| format!("{r}\n")).collect();
+        let said = said(project);
+        let folded: String = current(project).iter().flat_map(|now| {
+            let mut own: Vec<Value> = said.iter().filter(|r| r["agent"] == now["agent"]).cloned().collect();
+            // Of its last work the step it was on and the end, and since then how this began, where it is now and the last
+            // said of each skill: the lines as they are, for the history takes over any other.
+            let mut last = own.iter().position(|r| r["state"] != "working").map(|end| own.split_off(end)).unwrap_or_default();
+            let began = first(&own).cloned();
+            let mut kept = BTreeSet::new();
+            last.retain(|r| r["used"].is_null() && kept.insert(format!("{}", r["state"] == "working")));
+            own.retain(|r| kept.insert(format!("{} {}", r["used"], r["helped"].is_boolean())));
+            last.into_iter().rev().chain(began.filter(|began| !own.contains(began))).chain(own).collect::<Vec<_>>()
+        }).map(|r| format!("{r}\n")).collect();
         fs::write(&path, folded)?;
     }
     let on = current(project).into_iter().find(|r| r["agent"] == agent).and_then(|r| r["step"].as_str().map(String::from));
     let (word, step, task) = match state { State::On(step, task, _) => ("working", Some(step), task), State::Used(..) => ("working", on.as_deref(), ""), State::Done(_) => ("done", None, ""), State::Stopped(_) => ("stopped", None, "") };
     let mut record = json!({ "agent": agent, "step": step, "state": word, "at": now_ms() });
+    // The checkouts of a repository share one history.
+    if let Some(tree) = git::worktree(project) { record["tree"] = tree.into() }
     match state {
         State::On(_, _, skills) if !skills.is_empty() => record["skills"] = json!(skills),
         State::Used(skill, did) => {
             record["used"] = skill.into();
             match did {
                 Did::Opened => {}
+                Did::Found { at, step } => (record["at"], record["step"]) = (at.into(), step.into()),
                 Did::Said => record["said"] = true.into(),
                 Did::Judged { helped, why, off } => {
                     record["helped"] = helped.into();
@@ -91,14 +111,23 @@ pub fn current(project: &Path) -> Vec<Value> {
 
 /// When the agent's latest piece of work began: the first step it named after its last one ended.
 pub fn began(project: &Path, agent: &str) -> Option<SystemTime> {
-    work(project, agent).last().map(at)
+    first(&work(project, agent)).map(at)
+}
+
+/// It may have opened a skill before that, or named no step at all.
+fn first(work: &[Value]) -> Option<&Value> {
+    work.iter().rfind(|r| r["used"].is_null()).or(work.last())
 }
 
 /// What the agent reported in its latest piece of work, the last first.
 pub fn work(project: &Path, agent: &str) -> Vec<Value> {
+    said(project).into_iter().filter(|r| r["agent"] == agent).skip_while(|r| r["state"] != "working").take_while(|r| r["state"] == "working").collect()
+}
+
+/// All that is left of the reports, by their time: a skill found in a session was opened before what stands above it.
+fn said(project: &Path) -> Vec<Value> {
     let text = file(project).and_then(fs::read_to_string).unwrap_or_default();
-    let own: Vec<Value> = text.lines().filter_map(|l| serde_json::from_str(l).ok()).filter(|r: &Value| r["agent"] == agent).collect();
-    own.into_iter().rev().skip_while(|r| r["state"] != "working").take_while(|r| r["state"] == "working").collect()
+    log::newest_first(text.lines().filter_map(|l| serde_json::from_str(l).ok()).collect())
 }
 
 pub fn at(record: &Value) -> SystemTime {

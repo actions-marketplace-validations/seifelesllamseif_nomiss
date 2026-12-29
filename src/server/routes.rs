@@ -54,7 +54,7 @@ pub fn handle(mut stream: TcpStream, project: &Path, clients: &Clients) -> io::R
         return respond(&mut stream, 200, Some("application/json"), &crate::page::for_others(&Blueprint::installed(), Some(&Project::load(project))).to_string());
     }
     if request.url == "/history" {
-        return respond(&mut stream, 200, Some("application/json"), &json!(log::all(project)).to_string());
+        return respond(&mut stream, 200, Some("application/json"), &Value::from_iter(log::all(project).into_iter().take(HISTORY)).to_string());
     }
     if request.url == "/words" {
         return respond(&mut stream, 200, Some("text/plain"), &words::all(project));
@@ -81,6 +81,8 @@ fn data(project: &Path) -> Value {
 }
 
 const RECENT_MS: u64 = 10 * 60 * 1000;
+/// As many deeds as the page is sent.
+const HISTORY: usize = 1000;
 
 /// The agents' last reports and the step files changed lately, with the server's clock to compare against, and the agent
 /// started from the page.

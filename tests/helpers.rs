@@ -1,3 +1,4 @@
+use nomiss::helpers::clock::ms;
 use nomiss::helpers::text::{base64, cut, slug};
 
 #[test]
@@ -20,6 +21,12 @@ fn cuts_after_a_word_so_a_path_stays_whole() {
     assert_eq!(cut("Rotate the key in app/api/orders/route.ts", 30), "Rotate the key in...");
     assert_eq!(cut("short", 30), "short");
     assert_eq!(cut(&"字".repeat(40), 30), format!("{}...", "字".repeat(30)));
+}
+
+#[test]
+fn reads_a_moment_as_transcripts_write_it() {
+    for (iso, at) in [("2000-02-29T12:34:56.789Z", 951_827_696_789), ("2000-12-31T23:59:59.999Z", 978_307_199_999), ("2026-12-29T06:48:52.388Z", 1_798_526_932_388), ("2096-03-01T00:00:00.000Z", 3_981_398_400_000)] { assert_eq!(ms(iso), Some(at), "{iso}") }
+    for wrong in ["", "2026-12-29", "2026-12-29T06:48:52Z", "2026-12-29T09:48:52.388+03:00"] { assert_eq!(ms(wrong), None, "{wrong}") }
 }
 
 #[cfg(windows)]
