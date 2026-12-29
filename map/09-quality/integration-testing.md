@@ -93,7 +93,7 @@ Tests run the commands against map folders and small git repositories built on d
 - Still holds: the page checks wait half a minute for what they look for, twice as long as before, and run no more at once than there are cores. On a busy computer the map's own data took eleven seconds to come, and a card that waits for it looked stuck.
 - New: tests/check.rs holds the steps a commit names to those `check` names once it is made. The size limit in CI came down to 2.3 MB.
 - Still holds: `idea` in ui/check.mjs counts seven papers and seven petals, and `company` waits for what the page remembers of the fall: on a busy computer it was over before the check looked.
-- New: `writing` in ui/check.mjs adds a phase and reads its name off the map, its window and its step. The version before fails it with `01+ Data migration`. It opens that step on a phone too, where a long phase name left it no room (`the path is cut`), and reads the phase off the card for an agent.
+- New: `writing` in ui/check.mjs adds a phase and reads its name off the map, its window and its step. The version before fails it with `01+ Data migration`. It opens that step on a phone too, where a long phase name left it no room (`the path is cut`), finds a name in Arabic cut at its end, and reads the phase off the card for an agent. `inviting` gives a guest 12 phases on a tablet, where the list of them lay over the open sidebar, and gives and takes two phases right after each other: the version before kept only the last and gave one back.
 
 ## From experience
 

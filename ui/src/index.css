@@ -388,6 +388,8 @@
 .card-in { animation: card-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
 /* A step out of its phase's pile, one after the other. */
 @keyframes card-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+/* What is read from right to left is cut at its end, which is on the left. */
+.truncate:not([dir]) { unicode-bidi: plaintext; text-align: left; }
 /* A name that waits for its room is not shortened. */
 [data-growing] .truncate { text-overflow: clip; }
 /* What was taken away, while it fades (motion.ts). */

@@ -46,7 +46,7 @@ const OPEN_KEY = "nomiss-open:" + location.pathname
 const MIN_KEY = "nomiss-min"
 const PAGE_KEY = "nomiss-page:" + location.pathname
 const known = (id: string) => stepById.has(id) || isPhase(id)
-const stageText = () => P ? (stage ? `${place(stage)} / ${stage.title}${stage !== reached ? `, reached ${P.stage}` : ""}` : "Not started") : "The blueprint"
+const stageText = () => !P ? "The blueprint" : !stage ? "Not started" : <><span className="shrink-0">{place(stage)} / </span><span className="truncate">{stage.title}{stage !== reached && `, reached ${P.stage}`}</span></>
 
 /** nomiss starts again on another version, and the page waits for it. */
 let updating = false
@@ -305,9 +305,10 @@ export function App() {
 
       <Sidebar min={min} idea={idea} onPage={page} selected={selected} onToggle={toggleMin} onOverview={overview} onSearch={() => setCmd(true)} onSelect={openStep} settings={settings} onSettings={() => setSettings((s) => !s)} onAddPhase={() => setAdding(true)} />
 
-      <header data-floor="" className="absolute top-3 right-3 z-10 flex h-12 items-center gap-1 rounded-xl border bg-sidebar ps-3 pe-2 text-sidebar-foreground shadow-md">
-        <span dir="auto" className="me-1 hidden max-w-72 truncate text-sm text-muted-foreground lg:block">{stageText()}</span>
-        <Slide on={!idea} className={cn(idea && "-ms-1")}><ZoomMenu selected={selected} /></Slide>
+      {/* Beside the open sidebar, as far as a text in it can give way: where the project is, from lg on, and what a guest may do. */}
+      <header data-floor="" className={cn("absolute top-3 right-3 z-10 flex h-12 items-center gap-1 rounded-xl border bg-sidebar ps-3 pe-2 text-sidebar-foreground shadow-md lg:max-w-[calc(100vw-21rem)]", guest && "md:max-w-[calc(100vw-21rem)]")}>
+        <span className="me-1 hidden min-w-0 max-w-72 text-sm whitespace-pre text-muted-foreground lg:flex">{stageText()}</span>
+        <Slide on={!idea} className={cn("shrink-0", idea && "-ms-1")}><ZoomMenu selected={selected} /></Slide>
         <DropdownMenu>
           <Tip label="Export" side="bottom">
             <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Export" className="max-sm:hidden" />}><Download /></DropdownMenuTrigger>

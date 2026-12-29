@@ -96,4 +96,4 @@ The live page binds 127.0.0.1 only; guests the person invites come through a tun
 - Still holds: only how a wire on the map is drawn changed.
 - Still holds: the Idea page draws one step more, and a page check remembers that Nod fell instead of having to catch it; what the pages send, open and let in did not change.
 - Still holds: when the list of languages closes, the focus goes back to the window it was in; what the pages send, open and let in did not change.
-- Still holds: only the words and the mark an added phase goes by and the room its name gets changed; what the pages send, open and let in did not.
+- Still holds: only the words and the mark an added phase goes by, the room a name gets and the end it is cut at changed, and Share goes on from what it gave last, where two phases taken away right after each other gave the first back; what the pages open and let in did not change.

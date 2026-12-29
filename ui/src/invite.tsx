@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Check, ChevronDown, Eye, X } from "lucide-react"
 import { Globe, Invite, Link, Trash2, UserRound } from "@/icons"
-import { useActivity, type Person } from "@/agents"
+import { load as lookWho, useActivity, type Person } from "@/agents"
 import { Face, names } from "@/avatar"
 import { Bloom, breathing } from "@/bloom"
 import { Button } from "@/components/ui/button"
@@ -50,7 +50,7 @@ export function Share({ open, onOpen }: { open: boolean; onOpen: (open: boolean)
   const { people } = useActivity(), here = people.filter((p) => p.here)
   return (
     <Popover open={open} onOpenChange={onOpen}>
-      {here.length > 0 && <span aria-hidden className="flex -space-x-1.5 ps-1 max-sm:hidden">{here.slice(0, 3).map((p) => <Tip key={p.name} label={p.name} side="bottom"><button type="button" tabIndex={-1} data-person={p.name} className="rounded-full"><Face name={p.name} face={p.face ?? null} className="ring-2 ring-sidebar" /></button></Tip>)}</span>}
+      {here.length > 0 && <span aria-hidden className="flex shrink-0 -space-x-1.5 ps-1 max-sm:hidden">{here.slice(0, 3).map((p) => <Tip key={p.name} label={p.name} side="bottom"><button type="button" tabIndex={-1} data-person={p.name} className="rounded-full"><Face name={p.name} face={p.face ?? null} className="ring-2 ring-sidebar" /></button></Tip>)}</span>}
       <PopoverTrigger render={<Button size="sm" className="mx-1" />}><Invite className="sm:hidden" /><span className="max-sm:sr-only">Share</span></PopoverTrigger>
       <PopoverContent side="bottom" align="end" alignOffset={-12} aria-label="Share" className="w-[26rem] gap-0 rounded-xl p-2"><Invitation /></PopoverContent>
     </Popover>
@@ -71,7 +71,7 @@ function Invitation() {
   /** Whose rights are open below them. Whoever has the link has no name. */
   const [choosing, setChoosing] = useState<string | null>(null)
   const failed = (e: Error) => { setState(null); setWhy(e.message) }
-  const send = async (...what: Parameters<typeof write>) => { const said = await write(...what); dispatchEvent(new Event("nomiss-activity")); return said }
+  const send = async (...what: Parameters<typeof write>) => { const said = await write(...what); await lookWho(); return said }
   const copy = async () => {
     if (state === "coming") return
     setWhy("")
@@ -83,8 +83,16 @@ function Invitation() {
     await navigator.clipboard.writeText(kept).then(() => { setState("copied"); setTimeout(() => setState(null), 1500) }, () => failed(new Error("Press it once more to copy")))
   }
   useEffect(() => { there.current = true; if (making) void copy(); return () => { there.current = false } }, [])
+  /** What someone was given last, until the map has it: a press right after another goes on from there, and is sent after it. */
+  const [given, setGiven] = useState<{ name: string; phases: string[] } | null>(null), sent = useRef<Promise<unknown>>(Promise.resolve())
   /** Phases to work on, or none: then they only look. Whoever came back under the name some are given to has those with them. */
-  const give = (p: Person, next: string[]) => { if (p.works || next.length) void send("allow", { name: p.name, phases: p.works ? next : [...new Set([...owned(p.name), ...next])] }).catch(failed) }
+  const give = (p: Person, next: string[]) => {
+    const works = p.works || given?.name === p.name
+    if (!works && !next.length) return
+    const now = { name: p.name, phases: works ? next : [...new Set([...owned(p.name), ...next])] }
+    setGiven(now)
+    sent.current = sent.current.then(() => send("allow", now)).catch(failed).finally(() => setGiven((last) => (last === now ? null : last)))
+  }
   const remove = (name: string) => { setChoosing(null); void send("uninvite", name ? { name } : { anyone: true }).catch(failed) }
   const all: Person[] = link ? [{ name: "", works: false, seen: 0, here: false, at: null }, ...people] : []
   const line = long ? "About two minutes" : link?.until ? `Until ${new Date(link.until).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : called
@@ -104,7 +112,7 @@ function Invitation() {
       {all.length > 0 && (
         <ul ref={unfolds} aria-label="Who has access" className="mt-1.5">
           {all.map((p) => {
-            const who = p.name || "Anyone with the link", phases = p.works ? owned(p.name) : [], at = p.here && (p.at ? stepById.get(p.at)?.title ?? phaseById.get(p.at)?.title : "Here")
+            const who = p.name || "Anyone with the link", phases = given?.name === p.name ? given.phases : p.works ? owned(p.name) : [], at = p.here && (p.at ? stepById.get(p.at)?.title ?? phaseById.get(p.at)?.title : "Here")
             return (
               <li key={p.name} ref={unfolds}>
                 <div className="flex h-10 items-center gap-1.5 ps-1">
@@ -135,7 +143,7 @@ export function StepPerson({ id }: { id: string }) {
 /** Top bar of a guest: what they may do here. */
 export function GuestNote() {
   useMap()
-  const mine = DATA.phases.filter((ph) => DATA.guest!.phases.includes(ph.id)).map((ph) => num(ph) || ph.title).join(", ")
+  const mine = DATA.phases.filter((ph) => DATA.guest!.phases.includes(ph.id)).map((ph) => num(ph) || `\u2068${ph.title}\u2069`).join(", ")
   const choose = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0], pic = file && await createImageBitmap(file).catch(() => null)
     if (!pic) return
@@ -144,9 +152,9 @@ export function GuestNote() {
     at.getContext("2d")!.drawImage(pic, (pic.width - side) / 2, (pic.height - side) / 2, side, side, 0, 0, 96, 96)
     await write("face", { face: at.toDataURL("image/jpeg", 0.85) }).catch(() => {})
   }
-  return <span className="flex items-center gap-2 px-2 text-sm text-muted-foreground">
-    <Tip label="Your picture" side="bottom"><label className="cursor-pointer rounded-full has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/50"><input type="file" accept="image/*" aria-label="Your picture" className="sr-only" onChange={(e) => void choose(e)} /><Face name={guest!} face={DATA.guest!.face} /></label></Tip>
-    <span title={mine} className="max-w-48 truncate tabular-nums max-sm:hidden xl:max-w-96">{mine || "View only"}</span></span>
+  return <span className="flex min-w-0 items-center gap-2 px-2 text-sm text-muted-foreground">
+    <Tip label="Your picture" side="bottom"><label className="shrink-0 cursor-pointer rounded-full has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/50"><input type="file" accept="image/*" aria-label="Your picture" className="sr-only" onChange={(e) => void choose(e)} /><Face name={guest!} face={DATA.guest!.face} /></label></Tip>
+    <span dir="ltr" title={mine} className="max-w-48 truncate tabular-nums max-sm:hidden md:max-w-96">{mine || "View only"}</span></span>
 }
 
 /** In the dialog of a phase: whose it is. Agents of the others leave it to them. */

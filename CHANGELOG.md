@@ -11,6 +11,12 @@ checks for updates, and each release on GitHub carries its section.
   phase where the others have their number, on the map, in lists and in exports,
   and the last phase is 14 of 14 again. While you are in it another one can be
   added, too: that answered Bad request.
+- **A name in Arabic is cut at its end.** Where a name read from right to left
+  had no room, its first words went; now the last ones do, as in any other name.
+- **What a guest may do stays beside the sidebar.** With many phases to work on,
+  the list of them lay over it on a tablet.
+- **Phases given one right after the other all count.** Pressed quickly in
+  Share, only the last one was kept, and of two taken away the first came back.
 - **You keep your place when the list of languages closes.** In Safari and
   Firefox, too, the keyboard is still in the export window then.
 

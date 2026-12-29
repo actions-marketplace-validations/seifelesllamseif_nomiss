@@ -5,7 +5,7 @@ guidance: 1
 
 ## Decision
 
-The program, the page, the guidance and the skill are in English only. What a person writes in a map may be in any language, read left to right or right to left. An export speaks the language the person picks, or two side by side, said by an agent program on their computer (src/server/words.rs, ui/src/words.ts); what is code in it, and the shape of the text, stays as it is (ui/src/lib/text.ts). Revisit the page itself when a user asks for it in another language.
+The program, the page, the guidance and the skill are in English only. What a person writes in a map may be in any language, read left to right or right to left; where it has no room it is cut at its own end (`.truncate` in ui/src/index.css, looked at in Chrome and in Safari's engine, not in Firefox). An export speaks the language the person picks, or two side by side, said by an agent program on their computer (src/server/words.rs, ui/src/words.ts); what is code in it, and the shape of the text, stays as it is (ui/src/lib/text.ts). Revisit the page itself when a user asks for it in another language.
 
 ## For now
 

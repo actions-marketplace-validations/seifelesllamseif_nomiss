@@ -120,4 +120,4 @@ What would reopen this: the Windows program passing its size limit (2,324,992 of
 - Still holds: a wire is drawn for as long as the browser says that cards move, with no clock of its own; no library was added.
 - Still holds: the seventh paper of the Idea page is laid out with the grid there was; no library was added. `cn` is taken from one place (ui/src/cn.ts), where noguess has its own.
 - Still holds: the focus after the list of languages is put back with what the browser has; no library was added.
-- Still holds: the mark of an added phase is one of the icons the page had, and a long name is cut by a class it had; no library was added.
+- Still holds: the mark of an added phase is one of the icons the page had, and a long name is cut by a class it had, one in Arabic too; no library was added.

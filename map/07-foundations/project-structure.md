@@ -75,4 +75,4 @@ src/ by area, tests/ one file per area, blueprint/ and catalog/ one folder per p
 - Still holds: no file was added, for how a wire is drawn neither.
 - Still holds: ui/src gained cn.ts and the blueprint one file, both in folders that were there.
 - Still holds: no file was added, for the list of languages neither.
-- Still holds: no file was added, for the name of an added phase or the room it gets neither.
+- Still holds: no file was added for the name of an added phase, the room it gets or the end it is cut at.

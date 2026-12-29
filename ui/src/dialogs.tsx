@@ -789,7 +789,7 @@ const CRUMB = "relative flex h-8 min-w-0 items-center gap-1.5 rounded-lg px-2 te
 
 /** A level of the path: its name goes there, its arrow lists what is beside it. Where you are, both list; with no name, it lists what is inside. */
 function Crumb({ label, name, ph, here, onGo, children }: { label: string; name?: string; ph?: Phase; here?: boolean; onGo?: () => void; children: React.ReactNode }) {
-  const full = ph ? numbered(ph) : name, title = <span key={full ?? label} ref={swaps} className="truncate">{ph && <Num ph={ph} />}<span className={cn(ph && !here && "max-sm:hidden")}>{ph && " "}{name ?? label}</span></span>
+  const full = ph ? numbered(ph) : name, title = <span key={full ?? label} ref={swaps} className="flex min-w-0 items-center gap-1">{ph && <><Num ph={ph} />{" "}</>}<span className={cn("truncate", ph && !here && "max-sm:hidden")}>{name ?? label}</span></span>
   return <>
     <span aria-hidden className="mx-0.5 animate-in text-muted-foreground/50 duration-300 fade-in-0">/</span>
     <span className={cn("flex min-w-0 animate-in duration-300 fade-in-0", !here && "max-sm:shrink-0")}>

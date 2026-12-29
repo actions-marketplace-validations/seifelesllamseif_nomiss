@@ -33,6 +33,7 @@ The steps depend on each other across phases, and a canvas shows that together w
 Turned down:
 
 - An added phase numbered after the one before it, as 01+ (until 0.3.4): the one who made nomiss read it as a part of phase 1, and the same number gave "Phase 1.5 of 15".
+- The name of an added phase in the path on a phone, beside its mark (tried 2026-12-29): at 390 px it and the name of the step were both cut to a few letters. The mark stands alone there, as the number of the others does.
 - A fixed panel at the right for the step picked, as the first page had (`view.html`, 68299a7): it took width from the map at all times and gave long guidance a narrow column. Dialogs took its place.
 - Hiding a phase in one browser: each person then saw another map. A phase is skipped in the map itself, for everyone, or the ones that only wait are put away with the eye.
 - Menus and popups over a panel or dialog: they cover what is being decided. A choice opens inside, below its row.

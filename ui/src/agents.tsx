@@ -76,7 +76,7 @@ const ask = () => fetch(guest && at ? `/activity?at=${at}` : "/activity")
 /** What a guest has open, for the person who let them in to see. */
 export const lookAt = (id: string | null) => { if (guest && at !== id) { at = id; void load() } }
 
-async function load() {
+export async function load() {
   try {
     const r = await ask()
     // The invitation ended: the page says so in the place of the map.
