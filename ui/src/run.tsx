@@ -14,7 +14,7 @@ import { play } from "@/sound"
 import { More, Slide } from "@/swap"
 import { later } from "@/later"
 import { clock, cn, plural, stored, tokens } from "@/lib/utils"
-import { DATA, OPEN, P, STATUS, canWrite, derive, isAuto, key, numbered, phaseById, phaseOf, nowOf, stage, stepById, steps, useMap, write, type Step } from "@/data"
+import { DATA, OPEN, P, STATUS, canWrite, derive, inWords, isAuto, key, numbered, phaseById, phaseOf, nowOf, stage, stepById, steps, useMap, write, type Step } from "@/data"
 
 /** A step an agent can do something about: open, or decided and no longer sure to hold. */
 const canStart = (s: Step) => canWrite && !!P && !s.local && (OPEN.has(nowOf(s)) || (!!s.project && !!(s.stale || s.changed)))
@@ -27,8 +27,8 @@ const ids = (all: Step[]) => all.map((s) => s.id)
 
 const forStep = (s: Step): Offer => ({ title: "Next step", hint: label(s), steps: [s.id] })
 function forPhase(id: string): Offer {
-  const { num, items } = phaseById.get(id)!, open = items.filter(canStart)
-  return { title: `All of phase ${Math.floor(num)}`, hint: plural(open.length, "open step"), steps: ids(open) }
+  const ph = phaseById.get(id)!, open = ph.items.filter(canStart)
+  return { title: `All of ${inWords(ph)}`, hint: plural(open.length, "open step"), steps: ids(open) }
 }
 
 /** The steps after this one that an agent can do something about: not those that wait for a fact only the person knows. */

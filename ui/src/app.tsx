@@ -35,7 +35,7 @@ import { Home, useCompany } from "@/nod"
 import { said } from "@/past"
 import { usePrefs } from "@/prefs"
 import { StatusLegend } from "@/legend"
-import { CURRENT, DATA, OPEN, P, canWrite, guest, changedIn, derive, differsNow, idle, linkTo, load, server, stopServer, write, numbered, outOfScope, place, phaseById, phaseOf, reached, stage, stepById, statusOf, versionsOf, steps, useMap, useViewing, viewAt } from "@/data"
+import { CURRENT, DATA, OPEN, P, canWrite, guest, changedIn, derive, differsNow, idle, inWords, linkTo, load, server, stopServer, write, numbered, outOfScope, place, phaseById, phaseOf, reached, stage, stepById, statusOf, versionsOf, steps, useMap, useViewing, viewAt } from "@/data"
 import { play } from "@/sound"
 import { toggleTheme, useDark } from "@/theme"
 
@@ -272,7 +272,7 @@ export function App() {
     { id: "p:overview", label: "Overview", icon: FileText, keys: "project summary", run: overview },
     ...(P ? [{ id: "p:history", label: "History", icon: History, keys: "log activity who did what changes past", run: openHistory }] : []),
     ...(hasIdea() ? [{ id: "p:idea", label: "Idea", icon: Flower, keys: "page flower problem noguess", run: () => page(true) }, { id: "p:map", label: "Lifecycle", icon: Route, keys: "page map phases steps", run: () => page(false) }] : []),
-    { id: "p:here", label: stage ? stageName("Phase") : "Start", icon: Target, keys: "current here you are", run: onMap(goHere) },
+    { id: "p:here", label: stage ? inWords(stage, "Phase") : "Start", icon: Target, keys: "current here you are", run: onMap(goHere) },
     { id: "p:fit", label: "Whole map", icon: Maximize, keys: "zoom fit all", shortcut: `${SHIFT}1`, run: onMap(fitAll) },
     { id: "p:open", label: "Still open", icon: CircleAlert, keys: "missed open filter", run: onMap(() => setFilter("open")) },
     { id: "p:key", label: "Key steps", icon: Star, keys: "key filter", run: onMap(() => setFilter("key")) },
@@ -527,16 +527,15 @@ function Viewing({ min }: { min: boolean }) {
   )
 }
 
-const stageName = (word: string) => stage!.mine ? stage!.title : `${word} ${stage!.num}`
-const toHere = () => stage ? `Go to ${stageName("phase")}` : "See everything"
+const toHere = () => stage ? `Go to ${inWords(stage)}` : "See everything"
 /** Back to the phase the project is in. There already, it is a lit icon, as in a maps app. */
 function GoButton() {
   const here = useHere(), label = toHere()
   return (
-    <Tip label={here ? `You are at ${stageName("phase")}` : label}>
+    <Tip label={here ? `You are at ${inWords(stage!)}` : label}>
       <Button variant={canWrite || here ? "ghost" : "default"} aria-label={label} aria-current={here ? "location" : undefined} onClick={goHere} className={cn("gap-0 px-2", here && "text-info hover:text-info")}>
         <Target />
-        <Slide on={!here} className={cn(canWrite && "max-sm:hidden")}><span className="ps-2 pe-1">{label}</span></Slide>
+        <Slide on={!here} className={cn(canWrite && "max-sm:hidden")}><span className="block max-w-[45vw] truncate ps-2 pe-1 sm:max-w-56">{label}</span></Slide>
       </Button>
     </Tip>
   )

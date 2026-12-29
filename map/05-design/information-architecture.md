@@ -13,7 +13,7 @@ The search finds a step by its title first, then by the words of its Decision, t
 
 A name or a picture of a person, wherever it stands, opens all they did on the map; what the reader did is under the name git has for them.
 
-A phase the project added has no number. It goes by its name, wears the mark of a phase where the blueprint's 14 have theirs, and says which phase it comes after (`num`, `numbered` and `place` in ui/src/data.ts).
+A phase the project added has no number. It goes by its name, wears the mark of a phase where the blueprint's 14 have theirs, and says which phase it comes after (`num`, `numbered`, `inWords` and `place` in ui/src/data.ts).
 
 Lines join a step only while it is picked, to the steps it is connected to. They run through a tie where they leave the card, which the reader can move, add and cut; that stays in their browser, like the phases they moved.
 

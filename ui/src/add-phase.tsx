@@ -14,7 +14,7 @@ export const AddPhaseDialog = ({ open, onClose }: { open: boolean; onClose: () =
 function NewPhase({ onClose }: { onClose: () => void }) {
   const AFTER = DATA.phases.filter((p) => !p.mine)
   const [title, setTitle] = useState("")
-  const [after, setAfter] = useState((stage ?? AFTER.at(-1)!).id)
+  const [after, setAfter] = useState(AFTER.findLast((p) => p.num <= (stage?.num ?? Infinity))!.id)
   const [about, setAbout] = useState("")
   const [error, setError] = useState("")
   const add = async (e: React.FormEvent) => {

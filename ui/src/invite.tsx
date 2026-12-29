@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Num } from "@/status"
-import { DATA, guest, num, outOfScope, phaseById, stepById, useMap, write, type Phase } from "@/data"
+import { DATA, guest, inWords, num, outOfScope, phaseById, stepById, useMap, write, type Phase } from "@/data"
 import { cn } from "@/lib/utils"
 import { fades, swaps, unfolds } from "@/motion"
 import { Swap } from "@/swap"
@@ -18,10 +18,10 @@ import { Tip } from "@/tip"
 
 /** What someone may do. It opens `Phases` below its row, in the panel: nothing covers who has access. */
 function May({ name, phases, open, onOpen }: { name: string; phases: string[]; open: boolean; onOpen: (open: boolean) => void }) {
-  const one = phaseById.get(phases[0]), says = phases.length > 1 ? `${phases.length} phases` : one ? one.mine ? one.title : `Phase ${num(one)}` : "Can view"
+  const one = phaseById.get(phases[0]), says = phases.length > 1 ? `${phases.length} phases` : one ? inWords(one, "Phase") : "Can view"
   return (
     <Button type="button" variant="ghost" size="sm" aria-expanded={open} aria-label={`${name}: ${says}`} onClick={() => onOpen(!open)} className="shrink-0 gap-1 px-2 font-normal text-muted-foreground tabular-nums">
-      {says}<ChevronDown className={cn("size-3.5 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
+      <span className="max-w-40 truncate">{says}</span><ChevronDown className={cn("size-3.5 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
     </Button>
   )
 }
@@ -37,7 +37,7 @@ function Phases({ name, phases, onChange, onRemove }: { name: string; phases: st
         const on = phases.includes(ph.id)
         return (
           <button key={ph.id} type="button" aria-pressed={on} title={ph.title} onClick={() => onChange(on ? phases.filter((id) => id !== ph.id) : [...phases, ph.id])} className={row}>
-            <Swap on={on} from={<span className="text-muted-foreground tabular-nums"><Num ph={ph} /></span>} to={<Check className="size-3.5" />} /><span className="min-w-0 flex-1 truncate">{ph.title.split(" and ")[0]}</span>{ph.who && !on && <Face name={ph.who} className="size-4" />}
+            <Swap on={on} from={<span className="text-muted-foreground tabular-nums"><Num ph={ph} /></span>} to={<Check className="size-3.5" />} /><span className="min-w-0 flex-1 truncate">{ph.mine ? ph.title : ph.title.split(" and ")[0]}</span>{ph.who && !on && <Face name={ph.who} className="size-4" />}
           </button>
         )
       })}
@@ -146,7 +146,7 @@ export function GuestNote() {
   }
   return <span className="flex items-center gap-2 px-2 text-sm text-muted-foreground">
     <Tip label="Your picture" side="bottom"><label className="cursor-pointer rounded-full has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/50"><input type="file" accept="image/*" aria-label="Your picture" className="sr-only" onChange={(e) => void choose(e)} /><Face name={guest!} face={DATA.guest!.face} /></label></Tip>
-    <span className="max-sm:hidden tabular-nums">{mine || "View only"}</span></span>
+    <span title={mine} className="max-w-48 truncate tabular-nums max-sm:hidden xl:max-w-96">{mine || "View only"}</span></span>
 }
 
 /** In the dialog of a phase: whose it is. Agents of the others leave it to them. */

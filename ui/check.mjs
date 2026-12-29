@@ -217,7 +217,22 @@ async function writing() {
   await page.keyboard.press("Enter")
   await page.getByRole("dialog").getByText(/^After phase \d+ \/ /).waitFor()
   assert.match(await page.getByRole("dialog").getByRole("button", { name: /Orders/ }).last().innerText(), /^Orders/)
+  // On a phone its mark stands for it, as the number does for the others: a long name leaves the step no room for its own.
+  const long = "Moving every order, refund and customer over from the old shop"
+  writeFileSync(join(dir, "map/data-migration/_phase.md"), `---\ntitle: ${long}\nafter: 08-implementation\n---\n\n${what}\n`)
+  await page.locator(`[id='f:data-migration'][aria-label='${long}']`).waitFor()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole("dialog").getByRole("button", { name: /Orders/ }).last().click()
+  const path = page.getByRole("navigation", { name: "Where you are" })
+  await path.getByRole("button", { name: /^Orders, / }).waitFor()
+  await still(page)
+  assert.deepEqual(await path.evaluate((e) => [e, ...e.querySelectorAll(".truncate")].filter((x) => x.scrollWidth > x.clientWidth).map((x) => x.innerText)), [], "the path is cut")
+  await path.getByRole("button", { name: long }).click()
+  await page.getByRole("dialog").getByText(/^After phase \d+ \/ /).waitFor()
+  await page.getByRole("dialog").getByRole("button", { name: "Start an agent" }).click()
+  await page.getByText(`All of ${long}`).waitFor()
   await page.keyboard.press("Escape")
+  await page.setViewportSize({ width: 1440, height: 900 })
 
   // Words that were heard are kept when the listening breaks off, or the note cannot be saved.
   const dictate = async () => {
@@ -1880,7 +1895,7 @@ async function inviting() {
   // Sara gets a phase to work on.
   await button(page, "Sara: Can view").click()
   await page.getByRole("group", { name: "What Sara may do" }).getByRole("button", { name: /Implementation/ }).click()
-  await button(page, "Sara: Phase 08").waitFor()
+  await button(page, "Sara: Phase 8").waitFor()
   assert.equal(await page.getByRole("menu").count(), 0, "nothing opens over the panel")
   for (const row of await people.getByRole("listitem").all()) assert(await row.evaluate((el) => { const at = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(at.x + 60, at.y + 20)) }), "who has access stays in sight")
   await violations(page, "share, what they may do")
@@ -1912,7 +1927,7 @@ async function inviting() {
   await people.getByText("Frontend").waitFor()
   await sara.getByLabel("Your picture").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: picture })
   await until(async () => (await pictureOf("Sara").getAttribute("src")).startsWith("data:image/jpeg"), "a picture of their own")
-  await button(page, "Sara: Phase 08").click()
+  await button(page, "Sara: Phase 8").click()
   await page.getByRole("group", { name: "What Sara may do" }).waitFor({ state: "detached" })
   await violations(page, "share, who is here", "[aria-label=Share]")
   await shot(page, "share-people")
@@ -1928,7 +1943,7 @@ async function inviting() {
   await people.getByText("Frontend").waitFor()
   await violations(page, "share, on a phone")
   await shot(page, "share-phone")
-  await button(page, "Sara: Phase 08").click()
+  await button(page, "Sara: Phase 8").click()
   await still(page)
   await violations(page, "share, what one may do on a phone")
   await shot(page, "share-may-phone")

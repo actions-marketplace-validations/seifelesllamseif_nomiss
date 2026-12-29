@@ -788,14 +788,14 @@ const LINK = "rounded-sm text-start underline-offset-4 outline-none hover:text-f
 const CRUMB = "relative flex h-8 min-w-0 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current]:font-medium aria-[current]:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
 
 /** A level of the path: its name goes there, its arrow lists what is beside it. Where you are, both list; with no name, it lists what is inside. */
-function Crumb({ label, name, short, here, onGo, children }: { label: string; name?: string; short?: string; here?: boolean; onGo?: () => void; children: React.ReactNode }) {
-  const title = <span key={`${short}${name ?? label}`} ref={swaps} className="truncate">{short}<span className={cn(short && !here && "max-sm:hidden")}>{short && " "}{name ?? label}</span></span>
+function Crumb({ label, name, ph, here, onGo, children }: { label: string; name?: string; ph?: Phase; here?: boolean; onGo?: () => void; children: React.ReactNode }) {
+  const full = ph ? numbered(ph) : name, title = <span key={full ?? label} ref={swaps} className="truncate">{ph && <Num ph={ph} />}<span className={cn(ph && !here && "max-sm:hidden")}>{ph && " "}{name ?? label}</span></span>
   return <>
     <span aria-hidden className="mx-0.5 animate-in text-muted-foreground/50 duration-300 fade-in-0">/</span>
     <span className={cn("flex min-w-0 animate-in duration-300 fade-in-0", !here && "max-sm:shrink-0")}>
-      {name && !here && <button ref={grows} type="button" onClick={onGo} className={cn(CRUMB, "pe-1")}>{title}</button>}
+      {name && !here && <button ref={grows} type="button" aria-label={full} onClick={onGo} className={cn(CRUMB, "pe-1")}>{title}</button>}
       <DropdownMenu>
-        <DropdownMenuTrigger key={name && !here ? "arrow" : "name"} ref={grows} aria-label={here ? `${short ? short + " " : ""}${name}, ${label}` : label} aria-current={here ? "page" : undefined} className={cn(CRUMB, name && !here && "w-6 shrink-0 justify-center px-0")}>{(here || !name) && title}<ChevronDown className="size-3.5! opacity-60 transition-[rotate] duration-200 ease-spring in-aria-expanded:rotate-180 motion-reduce:transition-none" /></DropdownMenuTrigger>
+        <DropdownMenuTrigger key={name && !here ? "arrow" : "name"} ref={grows} aria-label={here ? `${full}, ${label}` : label} aria-current={here ? "page" : undefined} className={cn(CRUMB, name && !here && "w-6 shrink-0 justify-center px-0")}>{(here || !name) && title}<ChevronDown className="size-3.5! opacity-60 transition-[rotate] duration-200 ease-spring in-aria-expanded:rotate-180 motion-reduce:transition-none" /></DropdownMenuTrigger>
         <DropdownMenuContent sideOffset={6} className="max-h-[min(32rem,var(--available-height))] w-max max-w-[min(24rem,calc(100vw-2rem))] min-w-44">{children}</DropdownMenuContent>
       </DropdownMenu>
     </span>
@@ -821,7 +821,7 @@ function Path({ open, onOpen, onOverview }: { open: NonNullable<Open>; onOpen: (
   return (
     <nav aria-label="Where you are" className="flex h-11 shrink-0 items-center gap-0.5 border-b bg-popover ps-2 pe-11">
       <button type="button" onClick={onOverview} aria-current={ph ? undefined : "page"} aria-label={`${P?.name ?? "nomiss"}, project overview`} className={cn(CRUMB, ph && "max-sm:shrink-0")}><Logo /><bdi className={cn("truncate", ph && "max-sm:hidden")}>{P?.name ?? "nomiss"}</bdi></button>
-      <Crumb label={ph ? "Other phases" : "Phases"} short={ph && num(ph)} name={ph?.title} here={open.kind === "phase"} onGo={() => onOpen(ph!.id)}>
+      <Crumb label={ph ? "Other phases" : "Phases"} ph={ph} name={ph?.title} here={open.kind === "phase"} onGo={() => onOpen(ph!.id)}>
         {DATA.phases.map((p) => <Pick key={p.id} on={p === ph} icon={<span className="w-5 text-muted-foreground tabular-nums"><Num ph={p} /></span>} onClick={() => onOpen(p.id)}>{p.title}</Pick>)}
       </Crumb>
       {ph && <Crumb label={step ? "Other steps" : "Steps"} name={step?.title} here={!!step}>

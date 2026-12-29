@@ -189,6 +189,8 @@ export const statusOf = (s: Step): Status => (P || s.status === "unwritten" ? s.
 export const num = (p: Phase) => (p.mine ? "" : String(p.num).padStart(2, "0"))
 /** A phase, or a step of it, after that number. */
 export const numbered = (p: Phase, name = p.title) => (p.mine ? name : `${num(p)} ${name}`)
+/** A phase in a sentence, as in "Go to phase 8". */
+export const inWords = (p: Phase, word = "phase") => (p.mine ? p.title : `${word} ${p.num}`)
 export const place = (p: Phase) => (p.mine ? `After phase ${Math.floor(p.num)}` : `Phase ${p.num} of ${DATA.phases.findLast((x) => !x.mine)!.num}`)
 
 export const outOfScope = (p: Phase) => p.skipped != null
