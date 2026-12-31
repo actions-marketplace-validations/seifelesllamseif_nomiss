@@ -5,7 +5,7 @@ guidance: 1
 
 ## Decision
 
-Commands: init, check, serve, view, data, working, name, path, self check, update. A static blueprint of steps with guidance, a catalog of options per step, a skill agents load, and a GitHub Action that runs the check.
+Commands: init, check, serve, view, data, working, name, path, self check, update. A static blueprint of steps with guidance, a catalog of options per step, a skill agents load, and a GitHub Action that runs the check. For a project with nothing built, an agent suggests one whole stack from the catalog and from what the map already answers (skills/nomiss/stack.md).
 
 ## Tasks
 

@@ -56,3 +56,4 @@ Text in the repository changes in the same commit as the code, and GitHub draws 
 - Still holds: only which steps a commit names and the size limit changed; no part and no connection was added.
 - Still holds: only how the page's font is made changed in CONTRIBUTING.md; no part and no connection was added.
 - Still holds: a skill goes on record at the moment its call came back, a report says which checkout it is from where that is not the first, and when the reports are shortened each agent keeps the end of its last work, and the beginning, the step and the skills of the one it is on (src/activity.rs); no part and no connection was added.
+- Still holds: for a suggested stack the agent reads the newest catalog from GitHub, the connection docs/architecture.md already draws, and the copy packed with nomiss where that does not answer; no part and no connection was added.

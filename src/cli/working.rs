@@ -31,6 +31,9 @@ pub const DECIDE: &str = "- The person wants you to decide: ask them nothing, wh
 /// How much of a map to write is printed in one go.
 const ROOM: usize = 16_000;
 
+/// The step that picks the stack: while nothing is built, its brief says how to suggest one (skills/nomiss/stack.md).
+const STACK: &str = "06-architecture/technology-selection";
+
 pub fn run(args: &Args) -> i32 {
     if args.agent.as_deref().is_some_and(|a| a.trim().is_empty()) {
         eprintln!("error: --as needs a name, such as --as main");
@@ -176,6 +179,14 @@ fn split(given: &[String], blueprint: &Blueprint, project: &Project) -> Result<(
     Ok((resolve(&ids, blueprint, project)?, words.join(" ")))
 }
 
+/// How to suggest a whole stack, where that is the job: no stack is picked, nothing is built, and the map says what the
+/// project is and that it is not being built yet. None otherwise, and where the text did not come with this nomiss.
+pub fn stack(blueprint: &Blueprint, project: &Project) -> Option<String> {
+    let open = project.steps.get(STACK).and_then(|step| step.text("status")).is_none_or(|status| status == "not-started");
+    let fits = open && !project.is_unanswered() && project.phase(blueprint).is_some_and(|phase| phase.as_str() < "08") && !crate::scan::built(&project.dir);
+    fits.then(|| read(&skill(blueprint, "stack.md"))).filter(|text| !text.trim().is_empty())
+}
+
 /// A file of the skill, which ships beside the blueprint.
 pub fn skill(blueprint: &Blueprint, file: &str) -> std::path::PathBuf {
     blueprint.dir.with_file_name("skills").join("nomiss").join(file)
@@ -238,7 +249,9 @@ fn brief(blueprint: &Blueprint, project: &Project, report: &Report, id: &str) ->
         if !left.is_empty() {
             let _ = writeln!(out, "Done when{}:\n{}", if step.is_some() { " (not in the step yet)" } else { "" }, left.join("\n"));
         }
-        if status == "not-started" && blueprint.catalog_file(id).exists() {
+        if let Some(how) = (id == STACK).then(|| stack(blueprint, project)).flatten() {
+            let _ = writeln!(out, "\n{}", how.trim_end().replacen("# ", "## ", 1));
+        } else if status == "not-started" && blueprint.catalog_file(id).exists() {
             out += "To pick a tool or service for it: nomiss skill more\n";
         }
     }

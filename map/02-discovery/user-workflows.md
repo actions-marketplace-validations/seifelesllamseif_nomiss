@@ -70,3 +70,4 @@ Install, `nomiss init`, which asks once whether the agent should be asked to upd
 - Still holds: filling a map copies no secret into it, as it copied no code; the ways of working are the same.
 - Still holds: a commit and the end of a piece of work name only the steps `nomiss check` would name; the ways of working are the same.
 - Still holds: the README and the usage guide name 201 steps, and the idea has one more to think over; the ways of working are the same.
+- Still holds: where nothing is built and no stack is written, the page offers Suggest a stack and `nomiss working` on that step prints how (skills/nomiss/stack.md): the agent takes what the map answers, asks what still narrows it and writes one whole stack into the step. It is one more thing to start an agent on; the ways of working are the same.

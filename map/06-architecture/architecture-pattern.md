@@ -97,3 +97,4 @@ What would reopen this: a second program that needs some of the parts, or a feat
 - Still holds: the seventh paper and the stem are drawn by the one file the other six are (ui/src/idea.tsx); no part was added.
 - Still holds: when the list of languages closes, the page puts the focus back into its window; nothing between the parts changed.
 - Still holds: what stands where a phase has its number is said in the two files the views already share (ui/src/data.ts, ui/src/status.tsx), and a long name is cut where it stands, at its own end by one line in ui/src/index.css. Who is here is taken in as the map is, a newer answer never undone by an older one (ui/src/agents.tsx, ui/src/data.ts); no part was added.
+- Still holds: how a stack is suggested is one more file of the skill (skills/nomiss/stack.md), printed by the brief `nomiss working` already makes (`brief` in src/cli/working.rs), and one more offer among those the page has (ui/src/run.tsx); no part was added.

@@ -21,8 +21,11 @@ const canStart = (s: Step) => canWrite && !!P && !s.local && (OPEN.has(nowOf(s))
 
 const label = (s: Step) => numbered(phaseOf(s.id), s.title)
 
+/** The step that picks the stack. */
+const STACK = "06-architecture/technology-selection"
+
 /** Something an agent can be started on. */
-interface Offer { title: string; hint?: string; steps?: string[]; job?: "map" | "questions"; /** The steps it comes to, where those are not the ones it starts with. */ on?: string[] }
+interface Offer { title: string; hint?: string; steps?: string[]; job?: "map" | "questions"; /** The steps it comes to, where those are not the ones it starts with. */ on?: string[]; /** It ends with its steps, on auto too. */ alone?: boolean }
 const ids = (all: Step[]) => all.map((s) => s.id)
 
 const forStep = (s: Step): Offer => ({ title: "Next step", hint: label(s), steps: [s.id] })
@@ -56,12 +59,14 @@ derive(() => {
   // Steps of phases gone by that nobody opened: read out of the code all in one go, for a fraction of what one agent each costs.
   const untouched = steps.filter((s) => nowOf(s) === "missed" && !s.project), behind = [...untouched, ...steps.filter((s) => s.stale || s.changed || s.gaps.length)]
   const waits = steps.flatMap((s) => ((OPEN.has(nowOf(s)) && s.tasks) || []).filter((t) => !t.done && /^(ask|confirm with) the user/i.test(t.text)).map(() => s))
-  const phase = next && forPhase(phaseOf(next.id).id), every = next ? [next, ...rest(next)] : []
+  const phase = next && forPhase(phaseOf(next.id).id), every = next ? [next, ...rest(next)] : [], stack = stepById.get(STACK)
   const map: Offer[] = behind.length ? [{ title: "The whole map", hint: `${plural(behind.length, "step")} behind`, job: "map", on: ids(behind) }] : []
   offers = [
     ...(untouched.length > 5 ? map : []),
     ...(next ? [isAuto() ? { ...forStep(next), title: "Every open step", hint: `from ${label(next)}`, on: ids(every) } : forStep(next)] : []),
     ...(phase && phase.steps!.length > 1 ? [phase] : []),
+    // Nothing is built and no stack is picked: one is suggested from what was answered, and the agent stops there.
+    ...(DATA.stackless && stack && canStart(stack) ? [{ title: "Suggest a stack", steps: [STACK], alone: true }] : []),
     ...(untouched.length > 5 ? [] : map),
     // It stops only for a question. On auto a single step goes on like this by itself.
     ...(!isAuto() && every.length > (phase ? phase.steps!.length : 0) + 1 ? [{ title: "Every open step", hint: String(every.length), steps: ids(every) }] : []),
@@ -124,7 +129,7 @@ async function go(offer: Offer) {
       return show()
     }
     const only = offer.steps?.length === 1 ? stepById.get(offer.steps[0]) : undefined
-    await write("run", { key: key(), agent, steps: offer.steps, job: offer.job, then: only && fresh(only).map((s) => s.id), models: modelsOf(programOf(agent)) })
+    await write("run", { key: key(), agent, steps: offer.steps, job: offer.job, then: only && !offer.alone && fresh(only).map((s) => s.id), models: modelsOf(programOf(agent)) })
     play("go")
     followAgents()
     show(offer.steps?.[0])

@@ -1112,6 +1112,34 @@ async function undoing() {
   await lines.filter({ hasText: /Take a refund back\s*Claude Code/i }).waitFor()
 }
 
+/** While nothing is built and no stack is written, an agent can be asked for one: it is told how, and ends with that step. */
+async function suggesting(viewport = { width: 1440, height: 900 }) {
+  const stack = "06-architecture/technology-selection", { page, dir } = await open(`suggesting-${viewport.width}`, { viewport, ...FOR_AXE })
+  const card = page.locator("#above > section"), offer = card.getByRole("button", { name: "Suggest a stack" })
+  await page.locator("#start").click()
+  await card.getByRole("button", { name: /Next step/ }).waitFor()
+  assert.equal(await offer.count(), 0, "a project that is being built is offered a stack")
+  writeFileSync(join(dir, "map/MAP.md"), "---\nstage: 1\ntypes: [web]\nfeatures: []\nsituation: []\n---\n\n# shop\n\nSells tea.\n")
+  await offer.waitFor()
+  await violations(page, "a stack to suggest", ABOVE)
+  await shot(page, `suggest-a-stack-${viewport.width}`)
+  // One that is written leaves nothing to suggest.
+  const file = join(dir, `map/${stack}.md`)
+  mkdirSync(join(dir, "map/06-architecture"))
+  writeFileSync(file, "---\nstatus: in-progress\nstack: [Astro]\n---\n\n## Decision\n\nAstro, for pages that only inform.\n")
+  await offer.waitFor({ state: "detached" })
+  rmSync(file)
+  await press(page, "Suggest a stack")
+  await page.getByText("Which agent should do it?").waitFor()
+  const asked = page.waitForRequest("**/api/run")
+  await press(page, /for code/)
+  const { steps, then } = (await asked).postDataJSON()
+  assert.deepEqual([steps, then || []], [[stack], []], "it goes on to other steps")
+  await until(async () => existsSync(join(dir, "told.txt")), "no agent was started")
+  const told = readFileSync(join(dir, "told.txt"), "utf8")
+  assert(told.includes(`Finish one step of this project's nomiss map: ${stack}`) && told.includes("## Suggest a stack"), "the agent is not told how to suggest one")
+}
+
 /** What waits is a look away: a phase says which of its steps do, and those with nothing else can be hidden and stay so. */
 async function waiting() {
   const { page, dir } = await open("waiting", { reducedMotion: "reduce", bypassCSP: true })
@@ -2041,7 +2069,7 @@ async function inviting() {
 }
 
 const checks = { "no violations, light": () => noViolations("light"), "no violations, dark": () => noViolations("dark"), keyboard, writing, stopped, gone, icons, handmade, scripts, exporting, choosing, telling, speaking, asking, waiting, undoing, tabbing, reading, going, moving, dragging, pinching, idea, company,
-  "agents, light": () => agents("light", { width: 1440, height: 900 }), "agents, dark on a small phone": () => agents("dark", { width: 320, height: 640 }), "which steps fit": fitting, corner, panels, landing, deciding, closing: () => closing(1440), "closing, on a phone": () => closing(390), folding, naming, sounding, tying, skills, inviting }
+  "agents, light": () => agents("light", { width: 1440, height: 900 }), "agents, dark on a small phone": () => agents("dark", { width: 320, height: 640 }), "which steps fit": fitting, suggesting, "suggesting, on a phone": () => suggesting({ width: 390, height: 844 }), corner, panels, landing, deciding, closing: () => closing(1440), "closing, on a phone": () => closing(390), folding, naming, sounding, tying, skills, inviting }
 // Six at a time, or as many as there are cores: with more, a page waits so long for its turn to draw that a click gives up. A name after the program runs only the checks with it.
 const left = Object.entries(checks).filter(([name]) => name.includes(process.argv[3] ?? ""))
 let failed = 0

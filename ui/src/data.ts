@@ -65,6 +65,8 @@ export interface Data {
   phases: Phase[]
   /** Whether every step is on the map, whether the user was asked, and how many fit; null until the project says what it is. */
   scope: { all: boolean; asked: boolean; total: number; fit: number | null } | null
+  /** No stack is picked and nothing is built: one can be suggested whole. */
+  stackless: boolean
   /** The step `nomiss check` says comes next, or MAP. */
   next: string | null
   /** What the page can take back of what it changed, and do again: what it was, and the step or phase. */

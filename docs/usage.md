@@ -299,7 +299,10 @@ or signs up for one.
 you watch it work. Choose what it works on: the step the map needs most, every
 open step of its phase one after another (each with a fresh agent), the whole
 map, or the questions that wait for you. Its steps light up on the map as you point at
-one. On a new map the button is **Fill the
+one. While nothing is built and no stack is written, **Suggest a stack** is there
+too: the agent takes what the map says already, settles what still narrows it and
+writes one whole stack into the step, with what each part could be instead. It sets
+nothing up, and ends there with Auto on, too. On a new map the button is **Fill the
 map**. **Start** on a step's card, in an open step and in a phase starts it there.
 
 The first time, it asks which agent should do it, of those on this computer, and on

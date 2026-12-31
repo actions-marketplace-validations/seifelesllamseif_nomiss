@@ -36,6 +36,8 @@ fn built(blueprint: &Blueprint, project: Option<&Project>, others: bool) -> Valu
     data.insert("phases".into(), phases(blueprint, project, &steps, others).into());
     data.insert("situations".into(), json!(blueprint.situations));
     data.insert("scope".into(), project.map_or(Value::Null, |p| scope(blueprint, p)));
+    // No stack is picked and nothing is built, so one can be suggested whole: said only to whoever can start an agent.
+    data.insert("stackless".into(), own.is_some_and(|p| crate::cli::stack(blueprint, p).is_some()).into());
     data.insert("next".into(), json!(report.as_ref().and_then(|report| report.next(blueprint)).map(|next| next.step)));
     data.insert("version".into(), env!("CARGO_PKG_VERSION").into());
     Value::Object(data)

@@ -5,6 +5,20 @@ checks for updates, and each release on GitHub carries its section.
 
 ## 0.3.5
 
+- **A stack, suggested.** While nothing is built and no stack is written,
+  **Suggest a stack** is one of the things an agent can be started on, and an
+  agent asked for the stack in a terminal does the same. It takes what the map
+  says already (what the project ships and does, who it is for, its smallest
+  version), settles only what still narrows it, such as what ships first, one
+  store or both and what you know well, and writes one whole stack into the
+  step, with what each part could be instead. On Auto it picks, and **Look
+  over** lets you keep or change each part. It sets nothing up: that stays a
+  task of the step. A project whose code is there already is not offered one:
+  its files show its stack.
+- **Much more to choose a stack from.** The catalog's list for the stack was one
+  essay. It now has frameworks, databases and hosts for pages that only inform,
+  web apps, phone apps, desktop apps and games, each with when it fits; a step's
+  **Tools and websites** shows the ones for what your project ships.
 - **A phase you add is a phase of its own.** The map called it 01+ and its
   window Phase 1.5 of 15, as if it were a part of phase 1, and its steps had two
   stray letters before their names. It goes by its name now, with the mark of a
