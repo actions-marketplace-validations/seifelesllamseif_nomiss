@@ -74,10 +74,11 @@ const ToolIcon = ({ li, className }: { li: Element; className?: string }) => {
 /** The icons of a step's tools, in a row. */
 export const ToolIcons = ({ html }: { html: string }) => <span className="mt-1.5 flex flex-wrap gap-2">{inHtml(html).map((li) => <ToolIcon key={nameIn(li)} li={li} />)}</span>
 
-/** The entry with its name as the link, and not once more at its end. */
+/** The entry with its name as the link, and not once more at its end. Its links leave the map open. */
 function named(li: Element) {
   const it = li.cloneNode(true) as Element, name = it.querySelector("b"), link = [...it.querySelectorAll("a")].at(-1)
   if (name && link) { name.before(link); link.replaceChildren(name) }
+  for (const a of it.querySelectorAll("a")) { a.target = "_blank"; a.rel = "noreferrer" }
   return it.innerHTML
 }
 

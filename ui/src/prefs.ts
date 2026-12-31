@@ -15,6 +15,8 @@ export interface Prefs {
   glass: boolean
   solid: number
   minimap: boolean
+  /** Wires from one side of a card run through a cable tie (ties.ts). */
+  ties: boolean
   /** What the dot under the flower is: Nod as a cat, Nod as a dot with a face, or only a dot (mascot.ts). */
   mascot: "cat" | "dot" | "off"
   /** The highlighter goes over the phrase not to miss in a step's guidance. */
@@ -39,7 +41,7 @@ export const TONES: Record<Tone, string> = {
 }
 
 const KEY = "nomiss-prefs"
-const DEFAULTS: Prefs = { corners: "round", background: "dots", flow: "gray", links: "blue", animate: "here", glass: true, solid: 30, minimap: true, mascot: "cat", marks: true, noguess: true, idle: true, legend: true, hand: true, alerts: "none", sounds: "classic" }
+const DEFAULTS: Prefs = { corners: "round", background: "dots", flow: "gray", links: "blue", animate: "here", glass: true, solid: 30, minimap: true, ties: true, mascot: "cat", marks: true, noguess: true, idle: true, legend: true, hand: true, alerts: "none", sounds: "classic" }
 const listeners = new Set<() => void>()
 let prefs: Prefs = { ...DEFAULTS, ...stored(KEY) }
 if (typeof prefs.animate === "boolean") prefs.animate = "here"

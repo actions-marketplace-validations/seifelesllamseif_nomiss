@@ -1669,6 +1669,7 @@ async function skills() {
   await part("Tools and websites").click()
   const tool = page.locator("[role=dialog] li", { has: page.locator("a b") }).first()
   assert.equal(await tool.locator("a:not([aria-hidden])").innerText(), await tool.locator("b").innerText())
+  assert.equal(await tool.locator("a:not([target=_blank])").count(), 0, "a tool's link opens in the place of the map")
   await page.getByRole("button", { name: /Show all/ }).click()
   await row("Penpot").waitFor()
 }
@@ -1890,6 +1891,13 @@ async function tying() {
   await fingers("touchEnd")
   await page.keyboard.up("Shift")
   await until(async () => !(await page.locator(".tying, .tying-says").count()), "a line nobody draws is still there")
+  // Without ties each wire runs by itself, and with them again they are where they were.
+  const had = await ties.count(), cable = async () => { await button(page, "Settings").click(); await page.getByRole("switch", { name: "Cable ties" }).click(); await button(page, "Settings").click(); await rest() }
+  await cable()
+  assert.equal(await ties.count(), 0)
+  assert.ok(await page.locator("[data-to]").count())
+  await cable()
+  assert.equal(await ties.count(), had)
   await reset.click()
   await still(page)
   await rest()

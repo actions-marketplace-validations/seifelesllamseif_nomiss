@@ -55,6 +55,15 @@ checks for updates, and each release on GitHub carries its section.
   and the step it was opened.
 - **History counts an agent's tokens once.** After some 600 reports in one
   place, the tokens of a piece of work already done could be added up twice.
+- **Wires without ties.** Settings has **Cable ties**: switched off, each
+  wire on the map runs by itself. The ties you moved or made are kept and
+  come back with the switch.
+- **A tool's link leaves the map open.** The name of a tool under **Tools and
+  websites** opens its site in a new tab, as its icon already did.
+- **Somewhere to try a change first.** The Environments step now asks for a
+  place to try a change before production, or a written line on how a change
+  is checked when production is the only one. A project that settled this step
+  before is asked to look at it again.
 
 ## 0.3.4 (2026-12-28)
 

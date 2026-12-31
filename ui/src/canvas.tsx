@@ -9,7 +9,7 @@ import { ChevronDown } from "lucide-react"
 import { Plus, Star, Undo2 } from "@/icons"
 import { Face } from "@/avatar"
 import { DATA, OPEN, idle, type Phase, type Step, P, STATUS, addStep, canEdit, canWrite, guest, derive, outOfScope, write, differsNow, links, nowOf, numbered, phaseById, settled, stage, stepById, statusOf, steps, type Status } from "@/data"
-import { TONES, setPref, usePrefs } from "@/prefs"
+import { TONES, readPrefs, setPref, usePrefs } from "@/prefs"
 import { play } from "@/sound"
 import { ties, type Ends, type Kept } from "@/ties"
 import { flushSync } from "react-dom"
@@ -390,7 +390,7 @@ export const World = memo(function World({ selected, filter, onStep, onPhase, fi
   const layout = useLayout()
   const [flow, setFlow] = useState<Wire[]>([])
   const wires = useRef<ReturnType<typeof ties>>(undefined)
-  const [layer] = useState(() => (e: SVGGElement) => { wires.current = ties(e, { ends, cards: () => [...ref.current!.querySelectorAll("section")].map(box), kept: () => offsets, keep: tie, play }); return wires.current.stop })
+  const [layer] = useState(() => (e: SVGGElement) => { wires.current = ties(e, { ends, cards: () => [...ref.current!.querySelectorAll("section")].map(box), kept: () => offsets, keep: tie, play, tied: () => readPrefs().ties }); return wires.current.stop })
   const sel = selected ? stepById.get(selected) : undefined
 
   const drag = (id: string) => (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -448,7 +448,7 @@ export const World = memo(function World({ selected, filter, onStep, onPhase, fi
     }
     document.fonts.ready.then(draw)
   }, [layout, now])
-  useLayoutEffect(() => wires.current!.draw(), [sel])
+  useLayoutEffect(() => wires.current!.draw(), [sel, prefs.ties])
   // Not at first: where the view starts is not known yet.
   useEffect(() => { if (before.current !== now) stay(); before.current = now }, [now])
 

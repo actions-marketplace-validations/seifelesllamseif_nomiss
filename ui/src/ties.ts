@@ -58,7 +58,7 @@ const steps = (line: SVGPathElement, lead: number) => { const long = line.getTot
 const make = <K extends keyof SVGElementTagNameMap>(name: K, is: string, on: Element) => { const el = document.createElementNS("http://www.w3.org/2000/svg", name); el.setAttribute("class", is); on.append(el); return el }
 
 /** Ties the wires beside `layer`: every path there with where it is from and to, and of which kind where not all of one side belong together. */
-export function ties(layer: SVGGElement, { ends, cards, moving, kept, keep, play }: {
+export function ties(layer: SVGGElement, { ends, cards, moving, kept, keep, play, tied = () => true }: {
   /** Nothing for a line that is no wire. */
   ends: (line: SVGPathElement) => Ends | undefined
   /** What a tie cannot lie under. */
@@ -69,6 +69,8 @@ export function ties(layer: SVGGElement, { ends, cards, moving, kept, keep, play
   keep: (tie: string, as?: Kept) => void
   /** How it sounds: the line across so many wires, and a tie that goes on or comes off (sound.ts). */
   play: (what: "pluck" | "tie" | "untie", n?: number) => void
+  /** Whether wires are tied at all. Where not, each runs by itself and none can be tied; what was kept waits. */
+  tied?: () => boolean
 }) {
   const svg = layer.ownerSVGElement!, canvas = svg.closest("main")!, live = new Map<string, Tie>()
   /** How each wire was held a moment ago, and the shape it had when that changed: it goes on from there. */
@@ -93,6 +95,7 @@ export function ties(layer: SVGGElement, { ends, cards, moving, kept, keep, play
     for (const w of all) there.set(w.side, [...(there.get(w.side) ?? []), w])
     for (const [key, ws] of there) if (ws.length < 2 || saved[key]?.off) there.delete(key)
     for (const [key, { on }] of Object.entries(saved)) { const ws = on?.flatMap((on) => all.filter((w) => w.key === on)); if (ws?.length) there.set(key, ws) }
+    if (!tied()) there.clear()
     for (const [key, { el }] of live) if (!there.has(key)) {
       live.delete(key)
       el.classList.add("off")
@@ -153,12 +156,12 @@ export function ties(layer: SVGGElement, { ends, cards, moving, kept, keep, play
   const where = (e: MouseEvent): P => { const { left, top, width } = svg.getBoundingClientRect(); return [(e.clientX - left) / width, (e.clientY - top) / width] }
   // Not by its target: that is the canvas while something is dragged, and still is for the click after it.
   const under = (e: MouseEvent) => { const el = document.elementFromPoint(e.clientX, e.clientY)?.closest(".tie:not(.off)"); return [...live.values()].find((tie) => tie.el === el) }
-  const shift = (e: KeyboardEvent | PointerEvent) => canvas.toggleAttribute("data-tying", !!line?.els || e.shiftKey && !!svg.querySelector("[data-to]") && !(e.target instanceof Element && e.target.closest("input, textarea")))
+  const shift = (e: KeyboardEvent | PointerEvent) => canvas.toggleAttribute("data-tying", !!line?.els || tied() && e.shiftKey && !!svg.querySelector("[data-to]") && !(e.target instanceof Element && e.target.closest("input, textarea")))
   const down = (e: PointerEvent) => {
     if (e.isPrimary) up(e) // a new hand: what was held before is let go
     if (hand || line) return e.stopPropagation()
     const tie = under(e), at = where(e), all = wires()
-    if (e.button || !tie && (!e.shiftKey || !all.length || (e.target as Element).closest("input, textarea"))) return
+    if (e.button || !tie && (!tied() || !e.shiftKey || !all.length || (e.target as Element).closest("input, textarea"))) return
     e.stopPropagation() // it does not move the map
     held = e.pointerId
     moved = false

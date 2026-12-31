@@ -151,7 +151,11 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () =>
           <Line name="Glass"><Switch label="Glass" on={prefs.glass} onChange={pref("glass")} /></Line>
           <Fold open={prefs.glass}><Line name="Opacity"><input type="range" aria-label="Opacity" min={30} max={90} step={5} value={prefs.solid} onChange={(e) => setPref("solid", +e.target.value)} style={{ "--p": (prefs.solid - 30) / 60 } as React.CSSProperties} className="range w-40" /></Line></Fold>
           <Line name={NAME}><Segmented label={NAME} value={prefs.mascot} onChange={pref("mascot")} options={[["cat", "Cat", Cat], ["dot", "Dot with a face", Dot], ["off", "Plain dot", Plain]]} /></Line>
-          <Line name="Minimap"><Switch label="Minimap" on={prefs.minimap} onChange={pref("minimap")} /></Line>
+          {/* Two on a line: one line more and the panel fills a phone, with no room on its edge (mascot.ts). */}
+          <div className="grid grid-cols-2 gap-x-6">
+            <Line name="Minimap"><Switch label="Minimap" on={prefs.minimap} onChange={pref("minimap")} /></Line>
+            <Line name="Cable ties"><Switch label="Cable ties" on={prefs.ties} onChange={pref("ties")} /></Line>
+          </div>
           <Line name={<span style={{ backgroundSize: prefs.marks ? "100% 80%" : "0 80%" }} className="-mx-1 rounded-sm bg-linear-to-r from-(--mark) to-(--mark) bg-position-[0_60%] bg-no-repeat px-1 transition-[background-size] duration-500 ease-spring motion-reduce:transition-none">Highlighter</span>}><Switch label="Highlighter" on={prefs.marks} onChange={pref("marks")} /></Line>
           {canThink && hasIdea() && <Line name="Open in noguess"><Switch label="Open in noguess" on={prefs.noguess} onChange={pref("noguess")} /></Line>}
           <Heard />
