@@ -1,6 +1,6 @@
 ---
 title: Environments
-version: 1
+version: 2
 changeability: moderate
 key: true
 when: [users, money, critical]
@@ -24,6 +24,9 @@ shares production's resources is a second door into production.
 
 - List the environments you have and, for each, the database, storage, auth
   and third-party accounts it uses. Keep it in one place.
+- Have a place to try a change before production, built and configured the
+  same way. With production alone, write how a change is checked before it
+  reaches users.
 - ==Keep production data only in production==; other environments get seed or
   anonymized data.
 - Run tests that write data, and give testers access, outside production.
@@ -36,6 +39,7 @@ shares production's resources is a second door into production.
 
 ## Risks
 
+- Production being the first place a change runs.
 - Non-production environments pointing at the production database.
 - Tests creating real records or sending real messages in production.
 - A hardcoded URL sending users or events from a preview to production.
@@ -49,6 +53,8 @@ shares production's resources is a second door into production.
 
 ## Done when
 
+- A change can be tried outside production before it ships, or the map says
+  how it is checked without one.
 - No non-production environment, test suite or tester holds production
   database credentials.
 - Searching the code finds no hardcoded production URL or project id.

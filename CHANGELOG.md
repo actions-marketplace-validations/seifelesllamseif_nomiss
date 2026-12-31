@@ -55,6 +55,10 @@ checks for updates, and each release on GitHub carries its section.
   and the step it was opened.
 - **History counts an agent's tokens once.** After some 600 reports in one
   place, the tokens of a piece of work already done could be added up twice.
+- **Somewhere to try a change first.** The Environments step now asks for a
+  place to try a change before production, or a written line on how a change
+  is checked when production is the only one. A project that settled this step
+  before is asked to look at it again.
 
 ## 0.3.4 (2026-12-28)
 
