@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { Check, Square } from "lucide-react"
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
+import { Check, ChevronLeft, Square, X } from "lucide-react"
 import { Auto, Bot, CircleAlert, PencilLine, Play } from "@/icons"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { Separator } from "@/components/ui/separator"
 import { AgentStar, AutoButton, activity, followAgents, isBusy, nameOf, setAuto, stepName, useActivity, type Run } from "@/agents"
 import { Ask, Body, Card, Choices, Field, Foot, ROW, Wrong } from "@/ask"
 import { reveal, spot } from "@/canvas"
 import { mascot } from "@/mascot"
+import { Home } from "@/nod"
+import { usePrefs } from "@/prefs"
 import { fades, smooth, swaps } from "@/motion"
 import { StatusIcon } from "@/status"
 import { Segmented, Switch } from "@/settings"
@@ -21,8 +24,11 @@ const canStart = (s: Step) => canWrite && !!P && !s.local && (OPEN.has(nowOf(s))
 
 const label = (s: Step) => numbered(phaseOf(s.id), s.title)
 
+/** The step that picks the stack. */
+const STACK = "06-architecture/technology-selection"
+
 /** Something an agent can be started on. */
-interface Offer { title: string; hint?: string; steps?: string[]; job?: "map" | "questions"; /** The steps it comes to, where those are not the ones it starts with. */ on?: string[] }
+interface Offer { title: string; hint?: string; steps?: string[]; job?: "map" | "questions"; /** The steps it comes to, where those are not the ones it starts with. */ on?: string[]; /** It ends with its steps, on auto too. */ alone?: boolean }
 const ids = (all: Step[]) => all.map((s) => s.id)
 
 const forStep = (s: Step): Offer => ({ title: "Next step", hint: label(s), steps: [s.id] })
@@ -56,12 +62,14 @@ derive(() => {
   // Steps of phases gone by that nobody opened: read out of the code all in one go, for a fraction of what one agent each costs.
   const untouched = steps.filter((s) => nowOf(s) === "missed" && !s.project), behind = [...untouched, ...steps.filter((s) => s.stale || s.changed || s.gaps.length)]
   const waits = steps.flatMap((s) => ((OPEN.has(nowOf(s)) && s.tasks) || []).filter((t) => !t.done && /^(ask|confirm with) the user/i.test(t.text)).map(() => s))
-  const phase = next && forPhase(phaseOf(next.id).id), every = next ? [next, ...rest(next)] : []
+  const phase = next && forPhase(phaseOf(next.id).id), every = next ? [next, ...rest(next)] : [], stack = stepById.get(STACK)
   const map: Offer[] = behind.length ? [{ title: "The whole map", hint: `${plural(behind.length, "step")} behind`, job: "map", on: ids(behind) }] : []
   offers = [
     ...(untouched.length > 5 ? map : []),
     ...(next ? [isAuto() ? { ...forStep(next), title: "Every open step", hint: `from ${label(next)}`, on: ids(every) } : forStep(next)] : []),
     ...(phase && phase.steps!.length > 1 ? [phase] : []),
+    // Nothing is built and no stack is picked: one is suggested from what was answered, and the agent stops there.
+    ...(DATA.stackless && stack && canStart(stack) ? [{ title: "Suggest a stack", steps: [STACK], alone: true }] : []),
     ...(untouched.length > 5 ? [] : map),
     // It stops only for a question. On auto a single step goes on like this by itself.
     ...(!isAuto() && every.length > (phase ? phase.steps!.length : 0) + 1 ? [{ title: "Every open step", hint: String(every.length), steps: ids(every) }] : []),
@@ -124,7 +132,7 @@ async function go(offer: Offer) {
       return show()
     }
     const only = offer.steps?.length === 1 ? stepById.get(offer.steps[0]) : undefined
-    await write("run", { key: key(), agent, steps: offer.steps, job: offer.job, then: only && fresh(only).map((s) => s.id), models: modelsOf(programOf(agent)) })
+    await write("run", { key: key(), agent, steps: offer.steps, job: offer.job, then: only && !offer.alone && fresh(only).map((s) => s.id), models: modelsOf(programOf(agent)) })
     play("go")
     followAgents()
     show(offer.steps?.[0])
@@ -249,22 +257,28 @@ const PROSE = "px-2 pb-2 leading-6 text-pretty select-text wrap-anywhere [&_a]:u
 const Prose = ({ html }: { html: string }) => html ? <div className={PROSE} dangerouslySetInnerHTML={{ __html: html }} /> : null
 
 const TITLE = document.title
-/** Once the agent started here stops working: what it asks, what it did, or why it could not. */
-export function RunCard({ run, onOpen }: { run: Run; onOpen: (id: string) => void }) {
-  const asks = run.state === "asks"
+/** The step a run is at, to open. */
+const where = (run: Run, onOpen: (id: string) => void) => run.step && <button type="button" onClick={() => onOpen(run.step!)} className="rounded-sm text-start font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">{stepName(run.step)}</button>
+
+/** What the agent started here asks. It is kept until its window has closed, which takes longer than the answer. */
+export function Asked({ onOpen }: { onOpen: (id: string) => void }) {
+  const { run } = useActivity(), asks = run?.state === "asks", step = asks && run.step
+  const [last, setLast] = useState<Run | null>(null)
+  if (asks && run !== last) setLast(run)
   useEffect(() => {
     if (!asks) return
     document.title = `Asks you: ${TITLE}`
-    if (run.step) reveal(run.step)
+    if (step) reveal(step)
     return () => { document.title = TITLE }
-  }, [asks, run.step])
-  const at = run.step && <button type="button" onClick={() => onOpen(run.step!)} className="rounded-sm text-start font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">{stepName(run.step)}</button>
-  return asks ? <Questions key={JSON.stringify(run.asks)} run={run} about={at} /> : <Finished run={run} at={at} />
+  }, [asks, step])
+  return last && <Questions key={JSON.stringify(last.asks)} run={last} asks={asks} about={where(last, onOpen)} onGone={() => setLast(null)} />
 }
 
 const say = (text: string) => write("reply", { key: key(), text })
 
-function Finished({ run, at }: { run: Run; at: React.ReactNode }) {
+/** Once the agent started here stops working: what it did, or why it could not. */
+export function RunCard({ run, onOpen }: { run: Run; onOpen: (id: string) => void }) {
+  const at = where(run, onOpen)
   const [text, setText] = useState("")
   const [writing, setWriting] = useState(false)
   const [why, setWhy] = useState("")
@@ -303,53 +317,100 @@ const words = ({ picked, text }: Given) => [...picked, text.trim()].filter(Boole
 /** "A link by email (suggested)": what it is, and the note. */
 const parts = (answer: string) => { const [, label, note] = /^(.*\S)\s*\(([^()]*)\)\.?$/s.exec(answer) ?? [, answer]; return { id: answer, label: label!, note } }
 
-/** The agent's questions, one at a time, sent as one message. What is chosen lives through a reload of the page. */
-function Questions({ run, about }: { run: Run; about: React.ReactNode }) {
-  const asked = JSON.stringify(run.asks)
+// The quiet buttons under the answers. With very large text on a narrow phone their words take a second line before they leave the window.
+const LINK = "h-auto min-h-11 max-w-full shrink px-3 py-1.5 text-start text-[0.9375rem] whitespace-normal text-muted-foreground"
+/** A place for the mascot in the window. A phone has no room for him there: he waits under it. */
+const Perch = ({ className }: { className: string }) => <svg aria-hidden viewBox="-1 -1 2 2" className={cn("overflow-visible max-sm:hidden", className)}><Home /></svg>
+
+// A hand that holds something down is in the middle of it.
+let held = false
+for (const [what, is] of [["pointerdown", true], ["pointerup", false], ["pointercancel", false]] as const) addEventListener(what, () => { held = is }, true)
+
+/** The agent's questions, one at a time with the whole window to themselves, sent as one message. A press marks an answer and the button at the end sends it. What is chosen lives through a reload of the page. Put away, they wait in one line above the toolbar. */
+function Questions({ run, asks, about, onGone }: { run: Run; /** They still wait for an answer. */ asks: boolean; about: React.ReactNode; onGone: () => void }) {
+  const asked = JSON.stringify(run.asks), own = !run.asks.length, { mascot: nod } = usePrefs(), what = useId()
   const [kept] = useState(() => { const k = JSON.parse(sessionStorage.getItem(KEPT) ?? "null"); return k?.asked === asked ? k as { at: number; given: Given[] } : null })
   const [given, setGiven] = useState<Given[]>(kept?.given ?? run.asks.map(() => ({ picked: [], text: "" })))
   const [at, setAt] = useState(kept?.at ?? 0)
+  // Nobody is taken out of what they have open or are writing: it waits above the toolbar then.
+  const [away, setAway] = useState(() => held || !!document.querySelector("[role=dialog], [role=menu]") || !!document.activeElement?.matches("input, textarea"))
   const [writing, setWriting] = useState(false)
   const [reply, setReply] = useState("")
   const [why, setWhy] = useState("")
-  const moved = useRef(false), going = useRef(false)
+  const [sent, setSent] = useState(false)
+  const moved = useRef(false), popup = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null)
   useEffect(() => sessionStorage.setItem(KEPT, JSON.stringify({ asked, at, given })), [asked, at, given])
-  const card = { label: `${run.name} asks you`, icon: <AgentStar state="asks" />, title: <>{run.name} asks{about && <> about {about}</>}</> }
-  const send = (text: string) => say(text).then(() => sessionStorage.removeItem(KEPT), (e: Error) => setWhy(e.message))
+  // What was marked is for these questions as they were asked: answered or stopped from somewhere else, it is gone with them.
+  useEffect(() => { if (asks) setSent(false); else sessionStorage.removeItem(KEPT) }, [asks])
+  // Answered while it was put away: no window is left to close.
+  useEffect(() => { if (!asks && away) onGone() })
+  const name = `${run.name} asks you`
+  const send = (text: string) => { if (sent) return; setSent(true); say(text).catch((e: Error) => { setSent(false); setWhy(e.message) }) }
 
-  // It asked in its own words.
-  if (!run.asks.length) return <Card {...card} aside={<AutoButton named />}><Body><Prose html={run.said} /></Body><Wrong>{why}</Wrong><Field label="Your answer" focus={false} value={reply} onChange={setReply} onSend={() => send(reply.trim())} /></Card>
-
-  const question = run.asks[at], mine = given[at], last = at === run.asks.length - 1, open = !question.answers.length
+  const question = run.asks.at(at), mine = given[at] ?? { picked: [], text: "" }, last = at >= run.asks.length - 1, free = !question?.answers.length
   const keep = (answer: Given) => { const all = given.map((g, i) => (i === at ? answer : g)); setGiven(all); return all }
-  const go = (to: number) => { moved.current = true; setWriting(false); setAt(to) }
+  const go = (to: number) => { moved.current = true; setWriting(false); setAt(to); popup.current?.focus() }
   /** What nobody answered is the agent's to decide. */
   const sendAll = (all: Given[]) => send(run.asks.map((q, i) => `Question: ${q.ask}\nAnswer: ${words(all[i]) || YOURS}`).join("\n\n"))
   const settle = (answer: Given) => { const all = keep(answer); if (last) sendAll(all); else go(at + 1) }
-  const pick = (answer: string) => {
-    if (going.current) return
-    if (question.many && answer !== YOURS) return void keep({ ...mine, picked: mine.picked.includes(answer) ? mine.picked.filter((a) => a !== answer) : [...mine.picked.filter((a) => a !== YOURS), answer] })
-    const answered = { picked: [answer], text: "" }
-    keep(answered)
-    going.current = true
-    setTimeout(() => { going.current = false; settle(answered) }, 180)
+  const onward = () => own ? send(reply.trim()) : settle(mine)
+  const pick = (answer: string, again?: boolean) => {
+    if (again) return settle(mine)
+    if (question!.many && answer !== YOURS) return void keep({ ...mine, picked: mine.picked.includes(answer) ? mine.picked.filter((a) => a !== answer) : [...mine.picked.filter((a) => a !== YOURS), answer] })
+    keep({ picked: [answer], text: "" })
   }
-  const field = open || writing || !!mine.text, forward = last ? "Send" : "Next"
+  const field = writing || !!mine.text, can = !sent && !!(own ? reply.trim() : mine.picked.length || mine.text.trim())
+  // What it said stands beside its question where there is room for both.
+  const beside = !!run.said && !own, room = beside ? "max-w-[73rem]" : "max-w-[45rem]"
   return (
-    <Card {...card} aside={<AutoButton named />} at={at} of={run.asks.length} onBack={at ? () => go(at - 1) : undefined}>
-      <Body key={at}>
-        {!at && <Prose html={run.said} />}
-        <Ask many={question.many && !/more than one/i.test(question.ask)}>{question.ask}</Ask>
-        {open && <Field label="Your answer" action={forward} focus={moved.current} value={mine.text} onChange={(text) => keep({ picked: [], text })} onSend={() => settle(mine)} />}
-        <Choices list={[...new Set([...question.answers, YOURS])].map(parts)} picked={mine.picked} focus={moved.current && !open} onPick={pick} />
-        <div className="relative flex min-h-11 flex-wrap items-center empty:hidden">
-          {!open && field && <Field label="In your own words" action={forward} value={mine.text} onChange={(text) => keep({ picked: question.many ? mine.picked : [], text })} onSend={() => settle(mine)} onAway={() => { keep({ ...mine, text: "" }); setWriting(false) }} />}
-          {!field && <button ref={swaps} type="button" onClick={() => setWriting(true)} className={cn(ROW, "w-auto flex-[1_1_10rem]")}><span className="grid size-6 shrink-0 place-items-center text-muted-foreground"><PencilLine className="size-4" /></span>Something else</button>}
-          {!last && (open || !field) && <Button ref={swaps} variant="ghost" size="lg" onClick={() => sendAll(given)} className="ms-auto text-muted-foreground">You decide the rest</Button>}
-        </div>
-      </Body>
-      <Wrong>{why}</Wrong>
-      {question.many && !field && <Foot><Button size="lg" disabled={!mine.picked.length} onClick={() => settle(mine)} className="ms-auto px-3.5">{forward}</Button></Foot>}
-    </Card>
+    <>
+      {asks && away && <Card label={name} icon={<AgentStar state="asks" />} title={<>{run.name} asks{about && <span className="max-sm:hidden"> about {about}</span>}</>} aside={<Button ref={back} size="sm" onClick={() => setAway(false)} className="me-0.5">Answer</Button>} />}
+      <Dialog open={asks && !away} onOpenChange={(open) => setAway(!open)} onOpenChangeComplete={(open) => { if (!open && !asks) onGone() }}>
+        <DialogContent ref={popup} initialFocus={() => popup.current!.querySelector("textarea") ?? popup.current} finalFocus={back} showCloseButton={false} aria-label={name} aria-describedby={what} style={{ transformOrigin: "50% 100%" }} className="top-0 left-0 flex h-dvh max-h-none max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none bg-background p-0 text-base text-foreground ring-0 sm:max-w-none">
+          {run.asks.length > 1 && <div aria-hidden className="h-1 shrink-0 bg-muted"><div className="h-full bg-primary transition-[width] duration-300 ease-spring motion-reduce:transition-none" style={{ width: `${((at + 1) / run.asks.length) * 100}%` }} /></div>}
+          <header className="flex h-14 shrink-0 items-center gap-2 px-4 text-sm text-muted-foreground sm:h-16 sm:gap-2.5 sm:px-10">
+            <AgentStar state="asks" />
+            <p className="min-w-0 flex-1 truncate">{run.name} asks{run.step && <span className="max-sm:hidden"> about <span className="font-medium text-foreground">{stepName(run.step)}</span></span>}</p>
+            {/* Where he is once his place on the question has scrolled away: of two he takes the later one that is seen. */}
+            {nod !== "off" && <Perch className="size-8 shrink-0" />}
+            {run.asks.length > 1 && <span className="shrink-0 tabular-nums"><span className="max-sm:hidden">Question </span>{at + 1} of {run.asks.length}</span>}
+            <AutoButton named />
+            <Button variant="secondary" size="lg" aria-label="Answer later" onClick={() => setAway(true)}><X className="sm:hidden" /><span className="max-sm:hidden">Answer later</span></Button>
+          </header>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <div className="flex min-h-full flex-col px-5 sm:px-10">
+              <div className={cn("m-auto grid w-full grid-cols-1 items-start gap-x-16 gap-y-7 py-6 sm:py-10 xl:gap-x-24", room, beside && "lg:grid-cols-2")}>
+                {(run.said || nod !== "off") && (
+                  <div className={cn("flex min-w-0 flex-col gap-5", !run.said && "max-sm:hidden")}>
+                    {nod !== "off" && <Perch className="size-10" />}
+                    {run.said && <div id={own ? what : undefined} className="said" dangerouslySetInnerHTML={{ __html: run.said }} />}
+                  </div>
+                )}
+                <div key={at} className={cn("card-in grid min-w-0 grid-cols-1 gap-2.5", beside && "lg:sticky lg:top-10", beside && nod !== "off" && "lg:pt-15")}>
+                  {question && <h2 id={what} className={cn("mb-2.5 text-[1.375rem] leading-7 font-semibold tracking-tight text-balance sm:text-[1.625rem] sm:leading-[2.125rem]", !beside && "lg:text-[2rem] lg:leading-10")}>{question.ask}{question.many && !/more than one/i.test(question.ask) && <span className="block pt-1 text-base leading-6 font-normal tracking-normal text-muted-foreground">More than one can be true.</span>}</h2>}
+                  {free && <Field big label="Your answer" focus={own || moved.current} value={own ? reply : mine.text} onChange={(text) => own ? setReply(text) : keep({ picked: [], text })} onSend={onward} />}
+                  {question && <Choices big list={[...new Set([...question.answers, YOURS])].map(parts).map((c, i) => (i || free || question.many ? c : { ...c, tag: "Suggested" }))} picked={mine.picked} onPick={pick} />}
+                  {question && (
+                    <div className="relative flex min-h-11 flex-wrap items-center gap-x-2 empty:hidden">
+                      {!free && (field
+                        ? <Field big label="In your own words" value={mine.text} onChange={(text) => keep({ picked: question.many ? mine.picked : [], text })} onSend={onward} onAway={() => { keep({ ...mine, text: "" }); setWriting(false) }} />
+                        : <Button ref={swaps} variant="ghost" size="lg" onClick={() => setWriting(true)} className={cn(LINK, "-ms-1 gap-2")}><PencilLine />Something else</Button>)}
+                      {!last && (free || !field) && <Button ref={swaps} variant="ghost" size="lg" onClick={() => sendAll(given)} className={cn(LINK, "ms-auto")}>You decide the rest</Button>}
+                    </div>
+                  )}
+                  <Wrong>{why}</Wrong>
+                </div>
+              </div>
+            </div>
+          </div>
+          <footer className="shrink-0 border-t px-5 sm:px-10">
+            <div className={cn("mx-auto flex h-18 w-full items-center gap-2 sm:h-22", room)}>
+              {at > 0 && <Button variant="ghost" size="lg" onClick={() => go(at - 1)} className="-ms-2.5 h-11 text-[0.9375rem] text-muted-foreground"><ChevronLeft />Back</Button>}
+              <Button size="lg" disabled={!can} onClick={onward} className="ms-auto h-12 rounded-full px-8 text-base">{own || last ? "Send" : "Next"}</Button>
+            </div>
+          </footer>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }

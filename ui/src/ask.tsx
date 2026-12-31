@@ -62,32 +62,38 @@ export const Ask = ({ children, many }: { children: React.ReactNode; many?: bool
 )
 
 export const ROW = "group/row flex min-h-10 w-full items-start gap-3 rounded-lg p-2 text-start leading-6 transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-coarse:py-2.5"
+const BIG = "min-h-14 gap-3.5 rounded-2xl border-[1.5px] px-4 py-3.5 text-[1.0625rem] leading-7 font-medium aria-pressed:border-primary aria-pressed:bg-accent pointer-coarse:py-3.5 max-sm:gap-3 max-sm:rounded-[14px] max-sm:px-3 max-sm:text-base max-sm:leading-7"
 const MARK = "grid size-6 shrink-0 place-items-center rounded-md border text-xs text-muted-foreground tabular-nums transition-colors group-aria-pressed/row:border-primary group-aria-pressed/row:bg-primary group-aria-pressed/row:text-primary-foreground [&_svg]:size-3.5"
 
-interface Choice { id: string; label: string; note?: string }
+interface Choice { id: string; label: string; note?: string; /** A word that stands after it. */ tag?: string }
 
-/** Answers to pick from, by pointer or by the number they show. A long list goes in columns, without numbers. */
-export function Choices({ list, picked = [], columns, focus, onPoint, onPick }: { list: Choice[]; picked?: string[]; columns?: boolean; focus?: boolean; /** The one someone is about to pick. */ onPoint?: (id: string) => void; onPick: (id: string) => void }) {
+/** Answers to pick from, by pointer or by the number they show. A long list goes in columns, without numbers. With a window to themselves (`big`) they are large, each with its note under it, and a press only marks one. */
+export function Choices({ list, picked = [], columns, big, focus, onPoint, onPick }: { list: Choice[]; picked?: string[]; columns?: boolean; big?: boolean; focus?: boolean; /** The one someone is about to pick. */ onPoint?: (id: string) => void; /** `again`: Enter on one that is marked. */ onPick: (id: string, again?: boolean) => void }) {
   // One tap can start an agent: the second click of a double one, however slow (its `detail` is 2), or a key held down,
   // is no answer to what has just come up.
-  const [since] = useState(() => performance.now())
+  const [since] = useState(() => performance.now()), all = useRef<HTMLUListElement>(null)
   const pick = (id: string) => { if (performance.now() - since < 300) return; play("pick", list.findIndex((c) => c.id === id)); onPick(id) }
   useEffect(() => {
     if (columns) return
     const key = (e: KeyboardEvent) => {
-      const choice = /^[1-9]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat ? list[Number(e.key) - 1] : undefined
-      if (choice && !(e.target instanceof Element && e.target.closest("input, textarea")) && !document.querySelector("[role=dialog], [role=menu]")) pick(choice.id)
+      const n = /^[1-9]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat ? Number(e.key) - 1 : -1, choice = list[n]
+      // What opened over these answers has the keys.
+      const over = [...document.querySelectorAll("[role=dialog], [role=menu]")].at(-1)
+      if (!choice || e.target instanceof Element && e.target.closest("input, textarea") || over && !over.contains(all.current)) return
+      pick(choice.id)
+      // Enter is on it then, and says it is the answer.
+      if (big) all.current!.querySelectorAll("button")[n].focus()
     }
     addEventListener("keydown", key)
     return () => removeEventListener("keydown", key)
   })
   return (
-    <ul onKeyDown={(e) => { if (e.repeat && e.key === "Enter") e.preventDefault() }} className={cn("agent-strip-text grid", columns ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-1")}>
-      {list.map(({ id, label, note }, i) => (
+    <ul ref={all} onKeyDown={(e) => { if (e.repeat && e.key === "Enter") e.preventDefault() }} className={cn("agent-strip-text grid", columns ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-1", big && "gap-2.5 max-sm:gap-2")}>
+      {list.map(({ id, label, note, tag }, i) => (
         <li key={id} onFocus={() => onPoint?.(id)} onPointerEnter={(e) => e.pointerType !== "touch" && onPoint?.(id)}>
-          <button type="button" autoFocus={focus && !i} aria-pressed={picked.includes(id)} onClick={(e) => e.detail < 2 && pick(id)} className={cn(ROW, columns && "gap-2.5 leading-5")}>
-            <span aria-hidden className={cn(MARK, columns && "size-5 border-muted-foreground/60")}>{picked.includes(id) ? <Check /> : !columns && i + 1}</span>
-            <span className="min-w-0 wrap-anywhere first-letter:uppercase">{label}{note && <span className="text-muted-foreground"> {note}</span>}</span>
+          <button type="button" autoFocus={focus && !i} aria-pressed={picked.includes(id)} onClick={(e) => e.detail < 2 && pick(id)} onKeyDown={(e) => { if (big && e.key === "Enter" && !e.repeat && picked.includes(id)) { e.preventDefault(); onPick(id, true) } }} className={cn(ROW, columns && "gap-2.5 leading-5", big && BIG)}>
+            <span aria-hidden className={cn(MARK, columns && "size-5 border-muted-foreground/60", big && "size-7 rounded-[9px] text-sm")}>{picked.includes(id) ? <Check /> : !columns && <span className={cn(big && "max-sm:hidden")}>{i + 1}</span>}</span>
+            <span className="min-w-0 wrap-anywhere first-letter:uppercase">{label}{tag && <span className="ms-2.5 inline-block rounded-lg bg-foreground/8 px-2 align-[1px] text-xs leading-5 font-normal">{tag}</span>}{note && <span className={cn("text-muted-foreground", big && "block text-[0.9375rem] leading-[1.375rem] font-normal first-letter:uppercase")}> {note}</span>}</span>
           </button>
         </li>
       ))}
@@ -95,18 +101,18 @@ export function Choices({ list, picked = [], columns, focus, onPoint, onPick }: 
   )
 }
 
-/** The person's own words: Enter sends them, Escape puts the field away. */
-export function Field({ label, action = "Send", value, focus = true, onChange, onSend, onAway }: {
-  label: string; action?: string; value: string; focus?: boolean; onChange: (text: string) => void; onSend: () => void; onAway?: () => void
+/** The person's own words: Enter sends them, Escape puts the field away. With a window to itself (`big`) it is large, and what sends it is the window's own button. */
+export function Field({ label, action = "Send", value, focus = true, big, onChange, onSend, onAway }: {
+  label: string; action?: string; value: string; focus?: boolean; big?: boolean; onChange: (text: string) => void; onSend: () => void; onAway?: () => void
 }) {
   return (
-    <form ref={swaps} className="flex min-w-0 flex-[1_1_10rem] items-end gap-2 p-1" onSubmit={(e) => { e.preventDefault(); if (value.trim()) onSend() }}>
-      <Textarea aria-label={label} placeholder={label} autoFocus={focus} rows={1} value={value} onChange={(e) => onChange(e.target.value)} maxLength={4000} dir="auto" className="max-h-40 min-h-9 min-w-0 resize-none overscroll-contain"
+    <form ref={swaps} className={cn("flex min-w-0 flex-[1_1_10rem] items-end gap-2", !big && "p-1")} onSubmit={(e) => { e.preventDefault(); if (value.trim()) onSend() }}>
+      <Textarea aria-label={label} placeholder={label} autoFocus={focus} rows={1} value={value} onChange={(e) => onChange(e.target.value)} maxLength={4000} dir="auto" className={cn("max-h-40 min-h-9 min-w-0 resize-none overscroll-contain", big && "min-h-14 rounded-2xl px-4 py-3.5 text-[1.0625rem] leading-7 md:text-[1.0625rem] max-sm:rounded-[14px] max-sm:px-3")}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form!.requestSubmit() }
           if (e.key === "Escape" && onAway) { e.stopPropagation(); onAway() }
         }} />
-      <Button type="submit" size="lg" disabled={!value.trim()} className="px-3.5">{action}</Button>
+      {!big && <Button type="submit" size="lg" disabled={!value.trim()} className="px-3.5">{action}</Button>}
     </form>
   )
 }

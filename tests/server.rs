@@ -185,6 +185,31 @@ fn what_the_page_changed_can_be_taken_back_until_someone_else_changes_it() {
     }
 }
 
+/// What the page itself wrote is not an agent's work, and what someone else writes at that very moment is: each file
+/// is told apart by how the server left it, not by how long ago the page wrote.
+#[test]
+fn a_change_made_in_the_page_is_not_taken_for_an_agents_and_one_beside_it_is() {
+    let step = fm("status: in-progress", "## Decision\n\nCards.\n");
+    let dir = tree(&[("map/MAP.md", &fm("stage: 8\nsituation: [users]", "\n# shop\n")), ("map/01-idea/problem.md", &step), ("map/01-idea/target-audience.md", &step)]);
+    let server = Server::start(&dir, &dir);
+    // Only while a page is open does anyone look at the files.
+    let mut page = TcpStream::connect(&server.address).unwrap();
+    page.write_all(format!("GET /events HTTP/1.1\r\nHost: {}\r\n\r\n", server.address).as_bytes()).unwrap();
+    let written = || server.get("/activity")["written"].take();
+    let since = Instant::now();
+    // The page writes one step and someone else another, again and again: the first look at them comes when it comes.
+    for n in 0.. {
+        assert_eq!(server.post("note", json!({ "key": server.key, "id": "01-idea/problem", "note": format!("Shops first, {n}") })).0, 204);
+        fs::write(dir.join("map/01-idea/target-audience.md"), step.replace("Cards.", &format!("Shops, {n}."))).unwrap();
+        if !written()["01-idea/target-audience"].is_null() { break }
+        assert!(since.elapsed() < Duration::from_secs(20), "what someone else wrote beside the page is not seen: {}", written());
+        sleep(Duration::from_millis(100));
+    }
+    // And not a while later either, when the page's last write is more than a second old.
+    sleep(Duration::from_millis(1500));
+    assert!(written()["01-idea/problem"].is_null(), "{}", written());
+}
+
 #[test]
 fn the_page_can_leave_out_the_steps_that_do_not_fit_and_take_them_back() {
     let new = "---\r\nstage: 1   # raise it\r\nsteps: all\r\ntypes: []   # what it ships\r\nsituation: ask   # who uses it\r\nreview: all\r\n---\r\n\r\n# shop\r\n";

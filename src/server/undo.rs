@@ -1,7 +1,7 @@
 //! What the page changed in the map since this server started, so that it can be taken back and done again.
 
 use super::actions::Action;
-use super::watch::mark_own_write;
+use super::watch::own_write;
 use crate::helpers::clock::now_ms;
 use crate::helpers::fs::{whole, write_in};
 use serde_json::Value;
@@ -61,11 +61,10 @@ pub fn back(map: &Path, again: bool) -> Result<(), String> {
         let name = edit.file.strip_prefix(map).unwrap_or(&edit.file).display();
         return Err(format!("map/{name} was changed after that, so it stays as it is."));
     }
-    mark_own_write();
-    let moved = match then {
+    let moved = own_write(&edit.file, || match then {
         Some(text) => write_in(map, &edit.file, text),
         None => fs::remove_file(&edit.file),
-    };
+    });
     if let Err(error) = moved {
         // Still there to take back, once it can be.
         if again { edits.undone.push(edit) } else { edits.done.push(edit) }

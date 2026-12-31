@@ -17,7 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { AgentStrip, AgentsButton, lookAt, useActivity } from "@/agents"
 import { FitCard, FitHint, canFit, fitCount, fitNow } from "@/fit"
 import { LookCard } from "@/later"
-import { RunCard, StartButton, StartCard, StartNote, closeStart, offers, start, tell, useStarting } from "@/run"
+import { Asked, RunCard, StartButton, StartCard, StartNote, closeStart, offers, start, tell, useStarting } from "@/run"
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import banner from "@/banner.webp"
 import { Separator } from "@/components/ui/separator"
@@ -368,6 +368,7 @@ export function App() {
         {prefs.mascot !== "off" && <svg aria-hidden viewBox="-1 -1 2 2" className="pointer-events-none absolute right-4 bottom-full size-8.5 overflow-visible lg:right-auto lg:bottom-0 lg:left-full lg:ms-7 lg:size-10"><Home /></svg>}
         {canWrite && (
           <div id="above" data-edge="in" inert={filtering} className={cn("pointer-events-none absolute inset-x-0 bottom-full flex flex-col items-center transition-opacity duration-150 *:pointer-events-auto", filtering && "opacity-0")}>
+            <Asked onOpen={openStep} />
             <Above fitting={fitting} onOpen={openStep} onFits={setFits} onFitted={() => setFitting(false)} />
             <AgentStrip idea={idea} onOpen={openStep} onFollow={follow} />
             {canFit && !fitting && !idea && <FitHint onOpen={() => setFitting(true)} />}
@@ -469,11 +470,11 @@ function Cover({ icon, title, children }: { icon: React.ReactNode; title: string
   )
 }
 
-/** One card at a time above the toolbar: an agent's questions, then what the person just asked for, then what an agent did. */
+/** One card at a time above the toolbar: what the person just asked for, then what an agent did. While an agent asks, none. */
 function Above({ fitting, onOpen, onFits, onFitted }: { fitting: boolean; onOpen: (id: string) => void; onFits: (ids: Set<string> | null) => void; onFitted: () => void }) {
   const { run } = useActivity(), { note, card } = useStarting()
+  if (run?.state === "asks") return null // its questions have the window, or wait in a line of their own
   const said = run && run.state !== "working" && <RunCard run={run} onOpen={onOpen} />
-  if (run?.state === "asks") return said
   if (note) return <StartNote />
   if (card === "look") return <LookCard onOpen={onOpen} onClose={closeStart} />
   if (card) return <StartCard />

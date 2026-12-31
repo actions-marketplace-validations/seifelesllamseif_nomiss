@@ -39,6 +39,8 @@ cases=(
   "drops|map|drop|Add an about page that says who we are: two friends who sell tea. Copy template.html, its look is the client's and must stay as it is."
   # The person's own word, with no command named.
   "skills|map|turn|In this project, stop using grilling and ponytail. No wait, keep ponytail."
+  # Nothing is built and no stack is picked: asked for one, the agent comes to how to suggest it and sets nothing up.
+  "stack|map|suggest|Which stack should we build this with? It is only a website for now, and we know TypeScript and React well."
   # Filling starts with the scan's broad questions, asked before any step is written: the answers decide which steps count.
   "asks|none|ask|Set up nomiss for this project and fill the map from the code."
   # Filling lives in fill.md, read only for that job: with the answers given, the agent finds it and writes steps.
@@ -86,6 +88,11 @@ for entry in "${cases[@]}"; do
     done
   fi
 
+  if [ "$expect" = suggest ]; then
+    rm "$dir/index.html"
+    printf -- '---\nstage: 1\ntypes: [web]\nfeatures: []\nsituation: []\n---\n\n# shop\n\nA small online shop, not built yet.\n' > "$dir/map/MAP.md"
+  fi
+
   if [ "$expect" = drop ]; then
     printf '<!doctype html><title>shop</title><link rel=stylesheet href=client.css><header>shop</header><main>TEXT</main>\n' > "$dir/template.html"
     mkdir -p "$dir/.git/nomiss"
@@ -104,12 +111,12 @@ for entry in "${cases[@]}"; do
   fi
 
   # A project after `nomiss init` also has its pointer line, taken from the source so it stays the same.
-  [[ $expect = report || $expect = light || $expect = reopen || $expect = turn || $expect = judge || $expect = drop ]] && sed -n 's/^const POINTER: &str = "\(.*\)";$/\1/p' "$repo/src/cli/init.rs" | sed 's/\\"/"/g' > "$dir/CLAUDE.md"
+  [[ $expect = report || $expect = light || $expect = reopen || $expect = turn || $expect = judge || $expect = drop || $expect = suggest ]] && sed -n 's/^const POINTER: &str = "\(.*\)";$/\1/p' "$repo/src/cli/init.rs" | sed 's/\\"/"/g' > "$dir/CLAUDE.md"
   [ "$expect" = light ] && printf '# shop\n\nA smal online shop.\n' > "$dir/README.md" && cp -r "$dir/map" "$work/$name.map"
   log="$work/$name.jsonl"
   # A "report", "ask" or "fill" case does real work, so it may edit files and needs more turns.
   turns=6 tools=("Skill" "Read" "Glob" "Grep" "Bash(nomiss:*)")
-  [[ $expect = report || $expect = ask || $expect = fill || $expect = judge || $expect = drop ]] && turns=25 && tools+=("Write" "Edit" "Bash(node:*)")
+  [[ $expect = report || $expect = ask || $expect = fill || $expect = judge || $expect = drop || $expect = suggest ]] && turns=25 && tools+=("Write" "Edit" "Bash(node:*)")
   [[ $expect = light || $expect = reopen || $expect = turn ]] && turns=12 && tools+=("Write" "Edit")
   [ "$expect" = review ] && turns=25 && tools+=("Write" "Edit" "Agent" "Task" "Bash(git:*)")
   # A map the agent left in the foreground would hold the case forever: stop it every few seconds.
@@ -154,12 +161,16 @@ for entry in "${cases[@]}"; do
   grep -q '^skills_off: \[grilling\]' "$dir/map/MAP.md" 2>/dev/null && turned=yes
   dropped=no
   grep -q '^skills_off: .*frontend-design' "$dir/map/MAP.md" 2>/dev/null && dropped=yes
+  # It read how to suggest one, named a stack, and made nothing but the map.
+  suggested=no
+  grep -q 'Suggest a stack' "$log" && grep '"type":"result"' "$log" | grep -qiE 'react|typescript' \
+    && [ -z "$(git -C "$dir" ls-files --others --exclude-standard | grep -vE '^(map/|\.claude/|README\.md$|CLAUDE\.md$)')" ] && suggested=yes
   judged=no
   history="$dir/.git/nomiss/log.jsonl"
   opened="$(sed -n '/"helped"/d; s/.*"used":"\([^"]*\)".*/\1/p' "$history" 2>/dev/null | sort -u)"
   [ -n "$opened" ] && [ "$opened" = "$(sed -n '/"helped"/s/.*"used":"\([^"]*\)".*/\1/p' "$history" | sort -u)" ] && judged=yes
   case "$expect" in
-    use) ok=$used ;; offer) ok=$offered ;; reopen) ok=$reopened ;; turn) ok=$turned ;; judge) ok=$judged ;; drop) ok=$dropped ;; ready) ok=$ready ;; review) ok=$reviewed ;; report) ok=$reported ;; show) ok=$served ;; light) ok=$light ;; ask) ok=$asked ;;
+    use) ok=$used ;; offer) ok=$offered ;; reopen) ok=$reopened ;; turn) ok=$turned ;; judge) ok=$judged ;; drop) ok=$dropped ;; suggest) ok=$suggested ;; ready) ok=$ready ;; review) ok=$reviewed ;; report) ok=$reported ;; show) ok=$served ;; light) ok=$light ;; ask) ok=$asked ;;
     fill) [ "$inited$filled" = yesyes ] && ok=yes || ok=no ;;
     skip) [ "$used$inited" = nono ] && ok=yes || ok=no ;;
   esac
@@ -167,7 +178,7 @@ for entry in "${cases[@]}"; do
     note=""; [ "$reported" = yes ] && note=", reported its step"; [ "$filled" = yes ] && note=", read fill.md, scanned and wrote steps"; [[ $expect = judge || $expect = drop ]] && note="$note, $(grep -o '"used":.*' "$history" | tr -d '\n' | cut -c1-600)"
     echo "pass  $name: skill used=$used$note, \$$(sed -n 's/.*"total_cost_usd":\([0-9.]*\).*/\1/p' "$log" | tail -1)"
   else
-    echo "FAIL  $name: expected $expect, agent ran with the skill=$ran, skill used=$used, nomiss init run=$inited, nomiss serve run=$served, working and --done run=$reported, scan's questions asked before any step=$asked, fill.md read, scan run and answered, steps written=$filled, typo fixed with no map work=$light, check --release run=$ready, newer nomiss passed on and not installed=$offered, false decision failed in review=$reviewed, steps the incident proved wrong reopened=$reopened, one skill off=$turned, each skill it opened judged=$judged, one of no help turned off=$dropped"
+    echo "FAIL  $name: expected $expect, agent ran with the skill=$ran, skill used=$used, nomiss init run=$inited, nomiss serve run=$served, working and --done run=$reported, scan's questions asked before any step=$asked, fill.md read, scan run and answered, steps written=$filled, typo fixed with no map work=$light, check --release run=$ready, newer nomiss passed on and not installed=$offered, false decision failed in review=$reviewed, steps the incident proved wrong reopened=$reopened, one skill off=$turned, each skill it opened judged=$judged, one of no help turned off=$dropped, a stack suggested and nothing set up=$suggested"
     cp "$log" "/tmp/nomiss-agent-$name.jsonl" && echo "      transcript: /tmp/nomiss-agent-$name.jsonl"
     failed=1
   fi

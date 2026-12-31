@@ -115,9 +115,21 @@ fn plain(pattern: &str) -> String {
     best
 }
 
+/// Every file of the project that git would keep. None outside git.
+fn listed(dir: &Path) -> Option<String> {
+    git::output(dir, &["ls-files", "--cached", "--others", "--exclude-standard"])
+}
+
+/// Whether something is built here already: a manifest of its own says so. Not known outside git, and then it is not.
+pub fn built(dir: &Path) -> bool {
+    let list = listed(dir).unwrap_or_default();
+    let skills = skills(&list);
+    list.lines().any(|file| manifest(base(file)).is_some() && !is_aside(file) && !skills.iter().any(|folder| file.starts_with(folder)))
+}
+
 /// None outside git: its file list is what leaves out installed and generated code.
 pub fn scan(dir: &Path) -> Option<Scan> {
-    let list = git::output(dir, &["ls-files", "--cached", "--others", "--exclude-standard"])?;
+    let list = listed(dir)?;
     let skills = skills(&list);
     let aside = |file: &str| is_aside(file) || skills.iter().any(|folder| file.starts_with(folder));
     let own: Vec<&str> = list.lines().filter(|file| !aside(file)).collect();
@@ -200,7 +212,7 @@ const WRITTEN: u64 = 256 << 10;
 
 /// The worst first. None outside git.
 pub fn forgotten(dir: &Path) -> Option<Vec<Forgotten>> {
-    let list = git::output(dir, &["ls-files", "--cached", "--others", "--exclude-standard"])?;
+    let list = listed(dir)?;
     let tracked = git::output(dir, &["ls-files", "--cached"])?;
     let tracked: Vec<&str> = tracked.lines().filter(|file| !is_aside(file)).collect();
     let here = scan(dir)?;

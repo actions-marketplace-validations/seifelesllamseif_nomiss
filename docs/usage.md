@@ -299,7 +299,10 @@ or signs up for one.
 you watch it work. Choose what it works on: the step the map needs most, every
 open step of its phase one after another (each with a fresh agent), the whole
 map, or the questions that wait for you. Its steps light up on the map as you point at
-one. On a new map the button is **Fill the
+one. While nothing is built and no stack is written, **Suggest a stack** is there
+too: the agent takes what the map says already, settles what still narrows it and
+writes one whole stack into the step, with what each part could be instead. It sets
+nothing up, and ends there with Auto on, too. On a new map the button is **Fill the
 map**. **Start** on a step's card, in an open step and in a phase starts it there.
 
 The first time, it asks which agent should do it, of those on this computer, and on
@@ -312,10 +315,12 @@ follows it until you move the map, and a step whose status changes lights up. **
 does not, stopping `nomiss serve` does. What an agent left running, such as a dev
 server, ends with its turn.
 
-When it needs to know something, its questions come up in the same place, one at
-a time: pick an answer (or its number on the keyboard), write your own under **Something
-else**, or press **You decide**, for this one or for all the rest. The tab's title
-says that it asks you. When it is done it says what changed and what is left; you
+When it needs to know something, its question takes the whole window, one at a
+time, with what it said beside it: mark an answer (or press its number), write your
+own under **Something else**, or take **You decide**, for this one or for all the
+rest, then **Send**, or Enter. **Answer later** puts it away to a line above the
+toolbar, and it waits there by itself while you have a window open or are writing.
+The tab's title says that it asks you. When it is done it says what changed and what is left; you
 can reply, or start the next step.
 
 With **Auto** on, as it is in every new map, it does neither: it takes the answer it would

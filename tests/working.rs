@@ -45,7 +45,7 @@ fn a_task_in_words_finds_the_steps_it_touches_and_what_was_decided_there() {
     let (_, said) = nomiss(&dir, &["working", "stop password guessing on the sign-in page"]);
     assert!(said.contains("/authentication (") || said.contains("/auth (") || said.contains("/abuse-prevention ("), "{said}");
     // What someone new to a project asks is answered by the step it is about, first.
-    for (asked, step) in [("do we have analytics", "12-analytics-feedback/event-tracking"), ("do we have CI?", "07-foundations/ci-foundations"), ("set up ci", "07-foundations/ci-foundations"), ("is the stack stable", "06-architecture/technology-selection"), ("do we have unit tests", "09-quality/unit-testing"), ("our MVP", "03-product-definition/mvp"), ("fix the sign in", "08-implementation/auth"), ("sign up", "08-implementation/auth"),
+    for (asked, step) in [("do we have analytics", "12-analytics-feedback/event-tracking"), ("do we have CI?", "07-foundations/ci-foundations"), ("set up ci", "07-foundations/ci-foundations"), ("is the stack stable", "06-architecture/technology-selection"), ("suggest a tech stack", "06-architecture/technology-selection"), ("do we have unit tests", "09-quality/unit-testing"), ("our MVP", "03-product-definition/mvp"), ("fix the sign in", "08-implementation/auth"), ("sign up", "08-implementation/auth"),
         ("tests are not running", "09-quality/"), ("back button does nothing", "08-implementation/frontend"), ("fix a stack trace", "11-production-operations/error-tracking"),
         ("back up the db", "/backups"), ("how do we roll back a bad release?", "10-deployment/rollback"), ("is the data backed up", "backups"), ("the login is broken", "08-implementation/auth"), ("users get logged out", "08-implementation/auth"), ("fix the back end", "08-implementation/backend"), ("add logging in the checkout", "/logging")] {
         let (_, said) = nomiss(&dir, &["working", asked]);
@@ -62,6 +62,38 @@ fn a_task_in_words_finds_the_steps_it_touches_and_what_was_decided_there() {
     assert!(said.lines().next().unwrap_or_default().contains("08-implementation/payments"), "{said}");
     let (_, said) = nomiss(&dir, &["working", "cette page-ci ne s'affiche pas"]);
     assert!(!said.lines().next().unwrap_or_default().contains("ci-foundations"), "{said}");
+}
+
+/// While nothing is built and no stack is written, the step's brief says how to suggest one whole. Not once the project is
+/// being built, not before anyone said what it is, and not for a stack that is there.
+#[test]
+fn a_project_with_nothing_built_is_told_how_to_suggest_its_stack() {
+    let said = |head: &str, step: Option<&str>| {
+        let map = fm(head, "# shop\n\nA shop.\n");
+        let mut files = vec![("map/MAP.md", map.as_str())];
+        files.extend(step.map(|step| ("map/06-architecture/technology-selection.md", step)));
+        nomiss(&tree(&files), &["working", "06-architecture/technology-selection", "--as", "main"]).1
+    };
+    let new = said("stage: 1\ntypes: [web]\nfeatures: []\nsituation: []", None);
+    assert!(new.contains("## Suggest a stack") && new.contains("`nomiss skill catalog/06-architecture/technology-selection`") && !new.contains("nomiss skill more"), "{new}");
+    assert!(new.find("Done when:") < new.find("## Suggest a stack") && new.len() < 6_000, "{} bytes\n{new}", new.len());
+    for (why, head, step) in [
+        ("it is being built", "stage: 8\ntypes: [web]\nfeatures: []\nsituation: []", None),
+        ("nobody said what it is", "stage: 1\ntypes: []\nsituation: ask", None),
+        ("nobody said how far it is", "types: [web]\nfeatures: []\nsituation: []", None),
+        ("a stack is written", "stage: 1\ntypes: [web]\nfeatures: []\nsituation: []", Some(fm("status: in-progress\nstack: [Astro]", "## Decision\n\nAstro, for pages that only inform."))),
+    ] {
+        let said = said(head, step.as_deref());
+        assert!(!said.contains("Suggest a stack") && said.contains("Asks (guidance: "), "{why}: {said}");
+    }
+    // Code that is there already shows its stack: nothing is suggested over it.
+    let dir = tree(&[("map/MAP.md", &fm("stage: 1\ntypes: [web]\nfeatures: []\nsituation: []", "# shop\n\nA shop.\n")), ("package.json", "{}"), ("docs/package.json", "{}")]);
+    assert!(Command::new("git").arg("-C").arg(&dir).args(["init", "-q"]).status().unwrap().success());
+    let built = nomiss(&dir, &["working", "06-architecture/technology-selection", "--as", "main"]).1;
+    assert!(!built.contains("Suggest a stack") && built.contains("nomiss skill more"), "{built}");
+    // One that belongs to its docs, a sample or a test says nothing of the product.
+    fs::remove_file(dir.join("package.json")).unwrap();
+    assert!(nomiss(&dir, &["working", "06-architecture/technology-selection", "--as", "main"]).1.contains("## Suggest a stack"));
 }
 
 #[test]
