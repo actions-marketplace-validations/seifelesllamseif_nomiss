@@ -19,6 +19,10 @@ checks for updates, and each release on GitHub carries its section.
   essay. It now has frameworks, databases and hosts for pages that only inform,
   web apps, phone apps, desktop apps and games, each with when it fits; a step's
   **Tools and websites** shows the ones for what your project ships.
+- **Your own press is not taken for an agent's.** On a slow or busy computer
+  the map could take a change you made on the page for an agent's work: it
+  showed someone writing in that step and, with Follow on, went there. It knows
+  what it wrote itself by the file now, however late it looks.
 - **A phase you add is a phase of its own.** The map called it 01+ and its
   window Phase 1.5 of 15, as if it were a part of phase 1, and its steps had two
   stray letters before their names. It goes by its name now, with the mark of a

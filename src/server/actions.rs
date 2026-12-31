@@ -1,4 +1,4 @@
-use super::watch::mark_own_write;
+use super::watch::own_write;
 use crate::check::fitting;
 use crate::helpers::fs::{whole, write_in};
 use crate::helpers::text::{collapse, is_unseen, slug, utf16_len};
@@ -211,8 +211,7 @@ impl Action {
     /// `by` is a guest, or None for the person who serves the map.
     pub fn apply(self, map: &Path, by: Option<&str>) -> Result<(), String> {
         let file = self.file(map);
-        mark_own_write();
-        match self {
+        own_write(&file, || match self {
             Action::Tick { index, task, done, .. } => {
                 let text = whole(&file).map_err(io_error)?;
                 let ticked = if by.is_some() { set_task } else { tick };
@@ -268,7 +267,7 @@ impl Action {
             Action::Unskip { .. } => {
                 only_a_skip(&file)?;
                 // One a link leads out of the map to is not ours to delete.
-                if crate::helpers::fs::stays_in(map, &file) { fs::remove_file(file).map_err(io_error) } else { Ok(()) }
+                if crate::helpers::fs::stays_in(map, &file) { fs::remove_file(&file).map_err(io_error) } else { Ok(()) }
             }
             Action::Phase { title, after, about } => {
                 create_new(map, &file, &format!("---\n{}\nafter: {after}\n---\n\n{about}", title_line(&title)))
@@ -276,7 +275,7 @@ impl Action {
             Action::Step { title, .. } => {
                 create_new(map, &file, &format!("---\n{}\nstatus: not-started\n---\n\n## Decision\n\n", title_line(&title)))
             }
-        }
+        })
     }
 }
 

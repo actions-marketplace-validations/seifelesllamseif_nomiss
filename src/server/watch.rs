@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::io::Write;
 use std::net::TcpStream;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
@@ -12,8 +12,12 @@ use std::time::{Duration, SystemTime};
 pub type Clients = Arc<Mutex<Vec<TcpStream>>>;
 
 const POLL: Duration = Duration::from_millis(300);
-const QUIET_AFTER_OWN_WRITE_MS: u64 = 1000;
-static LAST_OWN_WRITE: AtomicU64 = AtomicU64::new(0);
+/// A file's length and when it last changed. None where there is none.
+/// ponytail: what the watcher itself compares. A change of the same length inside one tick of the file system's clock
+/// is seen by neither; compare the text if a file system that coarse ever matters.
+type Stamp = Option<(u64, Option<SystemTime>)>;
+/// How this server left each file it wrote for its page.
+static OWN: Mutex<BTreeMap<PathBuf, Stamp>> = Mutex::new(BTreeMap::new());
 /// Step id to when its map file last changed, by anyone but this page.
 pub static WRITTEN: Mutex<BTreeMap<String, u64>> = Mutex::new(BTreeMap::new());
 
@@ -24,9 +28,18 @@ pub fn changed() {
     CHANGES.fetch_add(1, Ordering::SeqCst);
 }
 
-/// A change made in the page is not an agent's.
-pub fn mark_own_write() {
-    LAST_OWN_WRITE.store(now_ms(), Ordering::SeqCst);
+/// A change made in the page is not an agent's: a file that is still as this left it is the page's own, however late the
+/// watcher comes to it. The watcher looks with the same lock held, so such a write is wholly before a look or after it.
+pub fn own_write<T>(file: &Path, write: impl FnOnce() -> T) -> T {
+    let mut own = OWN.lock().unwrap();
+    let done = write();
+    own.insert(file.to_path_buf(), stamp(file));
+    done
+}
+
+fn stamp(file: &Path) -> Stamp {
+    let meta = fs::metadata(file).ok()?;
+    Some((meta.len(), meta.modified().ok()))
 }
 
 pub struct Watched {
@@ -66,6 +79,7 @@ pub fn start(watched: Watched, clients: Clients) {
                 changed();
                 continue;
             }
+            let own = OWN.lock().unwrap();
             let now = fast(&watched);
             let book_changed = tick % BLUEPRINT_EVERY == 0 && {
                 let next = snapshot(&[&watched.blueprint], None);
@@ -75,10 +89,10 @@ pub fn start(watched: Watched, clients: Clients) {
                 continue;
             }
             let differ: Vec<&PathBuf> = now.keys().chain(last.keys()).filter(|p| now.get(*p) != last.get(*p)).collect();
-            let steps: Vec<String> = differ.iter().filter_map(|p| p.strip_prefix(&watched.map).ok()?.to_str()?.strip_suffix(".md").map(String::from)).collect();
-            if now_ms().saturating_sub(LAST_OWN_WRITE.load(Ordering::SeqCst)) >= QUIET_AFTER_OWN_WRITE_MS {
-                WRITTEN.lock().unwrap().extend(steps.into_iter().map(|id| (id, now_ms())));
-            }
+            let theirs = differ.iter().filter(|p| own.get(**p) != Some(&now.get(**p).copied()));
+            let steps: Vec<String> = theirs.filter_map(|p| p.strip_prefix(&watched.map).ok()?.to_str()?.strip_suffix(".md").map(String::from)).collect();
+            drop(own);
+            WRITTEN.lock().unwrap().extend(steps.into_iter().map(|id| (id, now_ms())));
             let only_activity = !book_changed && differ.iter().all(|p| **p == watched.activity);
             last = now;
             if !only_activity { changed() }
@@ -95,8 +109,5 @@ pub fn notify(clients: &Clients, message: &str) {
 
 fn snapshot(dirs: &[&PathBuf], file: Option<&PathBuf>) -> Snapshot {
     let paths = dirs.iter().flat_map(|dir| files(dir).into_iter().map(move |f| dir.join(f)));
-    paths.chain(file.cloned()).filter_map(|path| {
-        let meta = fs::metadata(&path).ok()?;
-        Some((path, (meta.len(), meta.modified().ok())))
-    }).collect()
+    paths.chain(file.cloned()).filter_map(|path| stamp(&path).map(|stamp| (path, stamp))).collect()
 }
