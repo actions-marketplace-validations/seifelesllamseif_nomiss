@@ -1200,7 +1200,10 @@ async function scripts() {
 async function press(page, name) { const it = page.locator("#above > section").getByRole("button", { name }).first(); await it.waitFor(); await sleep(350); await it.click() }
 
 const ABOVE = "#above" // the map behind it is looked at on its own, and is partly covered here
-/** An agent is started, asks and is answered, all in the one card; which one is asked once and never assumed. */
+const ASKS = "[role=dialog]" // what an agent asks has the whole window
+/** Presses a button of that window, once it takes a press. */
+async function answer(page, name) { const it = page.locator(ASKS).getByRole("button", { name }).first(); await it.waitFor(); await sleep(350); await it.click() }
+/** An agent is started in the one card, asks with the whole window to itself and is answered there; which one is asked once and never assumed. */
 async function agents(colorScheme, viewport) {
   const { page, dir } = await open(`agents-${colorScheme}`, { colorScheme, viewport, ...FOR_AXE })
   const card = page.locator("#above > section"), main = page.locator("#start")
@@ -1241,18 +1244,59 @@ async function agents(colorScheme, viewport) {
   await agent.getByRole("radio", { name: "Claude Code" }).click()
   await press(page, /for code/)
   await page.getByText("How should people sign in?").waitFor()
-  assert.equal(await page.locator("[role=dialog]").count(), 0)
-  await violations(page, "a question", ABOVE)
+  // It has the whole window, whatever its size, and nothing in it is wider or says a label in two lines.
+  const ask = page.getByRole("dialog", { name: "Claude Code asks you" })
+  const fits = async (what) => {
+    await still(page)
+    assert.deepEqual(await ask.evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height] }), [0, 0, viewport.width, viewport.height], `${what}: the question has the window to itself`)
+    assert.deepEqual(await ask.evaluate((e) => {
+      const lines = (n) => { const range = document.createRange(); range.selectNodeContents(n); return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size }
+      const texts = (bar) => { const walk = document.createTreeWalker(bar, NodeFilter.SHOW_TEXT), all = []; for (let n; (n = walk.nextNode());) all.push(n); return all }
+      return [...e.querySelectorAll("header, footer")].flatMap(texts).filter((n) => lines(n) > 1).map((n) => n.data)
+        .concat([...e.querySelectorAll("*")].filter((c) => c.checkVisibility() && c.getBoundingClientRect().right > innerWidth + 0.5).map((c) => c.outerHTML.slice(0, 120)))
+    }), [], `${what}: a label takes two lines, or something is wider than the window`)
+  }
+  await fits("a question")
+  assert.equal(await ask.evaluate((e) => document.getElementById(e.getAttribute("aria-describedby"))?.textContent), "How should people sign in?", "the window does not say what is asked to whoever hears it")
+  // He is with the question where there is room for him, and under the window on a phone: none of him is left over it.
+  await until(async () => !(await page.locator(".over .mascot").count()) && (await ask.locator(".mascot").count()) === +(viewport.width >= 640), "the mascot is over a question, or not with it")
+  await violations(page, "a question", ASKS)
+  await shot(page, `question-${colorScheme}`)
   await sleep(350)
+  // A press marks an answer and sends nothing: Enter on it does, or the button at the end.
   await page.keyboard.press("2")
+  await ask.getByRole("button", { name: "With a link", pressed: true }).waitFor()
+  await sleep(400)
+  assert.equal(await page.getByText("How long may they stay?").count(), 0, "a marked answer went out by itself")
+  await page.keyboard.press("Enter")
   await page.getByText("How long may they stay?").waitFor()
   await page.reload()
   await page.getByText("How long may they stay?").waitFor() // what was answered lives through a reload
-  await press(page, "Something else")
+  await fits("the second question")
+  // Put away, it waits in one line above the toolbar, and comes back as it was.
+  await answer(page, "Answer later")
+  await ask.waitFor({ state: "detached" })
+  await violations(page, "a question that waits", ABOVE)
+  await shot(page, `question-waits-${colorScheme}`)
+  assert.equal(await page.evaluate(() => document.activeElement.innerText), "Answer", "a question put away leaves the focus behind")
+  await page.keyboard.press("Enter")
+  await page.getByText("How long may they stay?").waitFor()
+  // Escape puts a field away and leaves the window, then the window itself.
+  await answer(page, "Something else")
+  await page.getByLabel("In your own words").fill("Two days")
+  await page.keyboard.press("Escape")
+  await page.getByLabel("In your own words").waitFor({ state: "detached" })
+  await sleep(300)
+  assert.ok(await ask.isVisible(), "Escape in a field closes the question")
+  await page.keyboard.press("Escape")
+  await ask.waitFor({ state: "detached" })
+  await press(page, "Answer")
+  await answer(page, "Something else")
   await page.getByLabel("In your own words").fill("Three days")
-  await violations(page, "own words", ABOVE)
+  await violations(page, "own words", ASKS)
   await page.keyboard.press("Enter")
   await page.getByText("People sign in by a link.").waitFor()
+  await ask.waitFor({ state: "detached" })
   await violations(page, "done", ABOVE)
   assert.match(readFileSync(join(dir, "answers.txt"), "utf8"), /sign in\?\nAnswer: With a link\n[^]*stay\?\nAnswer: Three days/)
   // A page whose link is old does not put the agent's card away for everyone, and says why.
@@ -1299,7 +1343,29 @@ async function landing() {
   await follows(true)
   await page.keyboard.press("-")
   await follows(false)
+  // What it asks while something is open waits in its line: no window comes over a window.
+  await button(page, "Settings").click()
+  await page.getByRole("switch", { name: "Sounds" }).waitFor()
   rmSync(join(dir, "hold"))
+  await page.locator("#above > section").getByRole("button", { name: "Answer" }).waitFor()
+  await sleep(400)
+  assert.equal(await page.getByRole("dialog", { name: "Claude Code asks you" }).count(), 0, "a question comes over what is open")
+  await page.keyboard.press("Escape")
+  await page.getByRole("switch", { name: "Sounds" }).waitFor({ state: "detached" })
+  await press(page, "Answer")
+  await page.getByText("How should people sign in?").waitFor()
+  // What is marked is for the questions as they were asked: stopped from another page and asked again, nothing is.
+  const ask = page.getByRole("dialog", { name: "Claude Code asks you" })
+  await sleep(350)
+  await page.keyboard.press("2")
+  await ask.getByRole("button", { name: "With a link", pressed: true }).waitFor()
+  await page.evaluate(() => fetch("/api/halt", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: localStorage.getItem("nomiss-key") }) }))
+  await ask.waitFor({ state: "detached" })
+  await page.locator("#start").click()
+  await press(page, /Next step/) // which agent is known by now
+  await page.getByText("How should people sign in?").waitFor()
+  await sleep(400)
+  assert.equal(await ask.getByRole("button", { pressed: true }).count(), 0, "an answer marked for questions that were stopped is marked on the next ones")
 }
 
 async function deciding() {
@@ -1332,7 +1398,7 @@ async function deciding() {
   assert.equal(started().length, 1)
   assert.match(started()[0], /--model opus/)
   writeFileSync(join(dir, "hold"), "") // at its sixth step it works until this is gone: the page has to come to rest to be looked at
-  await press(page, "Auto")
+  await answer(page, "Auto")
   await until(async () => started().length > 5, "it goes on by itself")
   assert.match(read("map/MAP.md"), /^auto: true$/m)
   await page.getByText("agents at work").first().waitFor() // as small as it was put
@@ -1346,9 +1412,9 @@ async function deciding() {
   await until(async () => !/^auto: true$/m.test(read("map/MAP.md")), "it is off")
   rmSync(join(dir, "hold"))
   // Off, it ends with the step at hand, and may ask in it again.
-  const rest = card.getByRole("button", { name: "You decide the rest" }), next = card.getByRole("button", { name: /^Next: / })
+  const rest = page.locator(ASKS).getByRole("button", { name: "You decide the rest" }), next = card.getByRole("button", { name: /^Next: / })
   await rest.or(next).waitFor()
-  if (await rest.isVisible()) await press(page, "You decide the rest")
+  if (await rest.isVisible()) await answer(page, "You decide the rest")
   await next.waitFor()
   await violations(page, "done, with something to look over", ABOVE)
 

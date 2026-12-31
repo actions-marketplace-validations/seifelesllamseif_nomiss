@@ -49,10 +49,10 @@ addEventListener("keydown", (e) => {
   else from = { x: 0, y: 0 } // a shortcut is nowhere on the screen
 }, true)
 
-/** On the page only while it is open, so it keeps the place it came from. */
+/** On the page only while it is open, so it keeps the place it came from. One that nobody pressed anything for says where that is. */
 function DialogPopup({ style, ...props }: DialogPrimitive.Popup.Props) {
   const [{ x, y }] = React.useState(from)
-  return <DialogPrimitive.Popup data-edge="" {...props} style={{ ...style, transformOrigin: `calc(50% + ${x}px) calc(50% + ${y}px)` }} />
+  return <DialogPrimitive.Popup data-edge="" {...props} style={{ transformOrigin: `calc(50% + ${x}px) calc(50% + ${y}px)`, ...style }} />
 }
 
 function DialogContent({

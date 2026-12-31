@@ -508,6 +508,22 @@
 [data-corners="round"] .drawn * { stroke-linecap: round; stroke-linejoin: round }
 [data-corners="round"] .drawn [fill] { stroke: currentColor; stroke-width: 1 }
 
+/* What an agent says before it asks, with a window to itself: read from a chair, not searched for. */
+.said { font-size: 1.125rem; line-height: 1.75rem; text-wrap: pretty; overflow-wrap: anywhere; user-select: text;
+  & > * + * { margin-top: 0.75rem; }
+  & h3 { font-size: 1.625rem; line-height: 2.125rem; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+  & > h3:first-child { font-size: clamp(1.75rem, 3.1vw, 2.75rem); line-height: 1.14; letter-spacing: -0.03em; }
+  & :is(ul, ol) { padding-inline-start: 1.5rem; list-style: disc; }
+  & ol { list-style: decimal; }
+  & li + li { margin-top: 0.375rem; }
+  & a { text-decoration: underline; text-underline-offset: 4px; }
+  & :is(code, pre) { border-radius: 0.375rem; background: color-mix(in oklab, var(--foreground) 8%, transparent); font-size: 0.875em; }
+  & code { padding-inline: 0.25rem; }
+  & pre { padding: 0.75rem; overflow-x: auto; line-height: 1.5; }
+  & pre code { padding: 0; background: none; font-size: 1em; }
+  @media (width < 40rem) { font-size: 1rem; line-height: 1.625rem; }
+}
+
 /* What agents write: a table scrolls in its own box, and a line that holds has its proof under it. */
 .wide { overflow-x: auto; overscroll-behavior-x: contain; margin-block: 0.75rem 1rem; }
 .wide table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.55; }

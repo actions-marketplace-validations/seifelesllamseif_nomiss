@@ -19,6 +19,14 @@ checks for updates, and each release on GitHub carries its section.
   essay. It now has frameworks, databases and hosts for pages that only inform,
   web apps, phone apps, desktop apps and games, each with when it fits; a step's
   **Tools and websites** shows the ones for what your project ships.
+- **A question has the whole window.** What an agent asks came up in a small
+  card above the toolbar. It takes the window now, one question at a time in
+  large type, with what the agent said beside it. A press marks an answer and
+  **Send** sends it, so a slip of the finger starts nothing. **Answer later**
+  puts it away to one line above the toolbar, and it waits there by itself
+  while you have a window open or are writing. A screen reader hears the
+  question as the window opens, and an answer you marked is forgotten once
+  its question is answered or stopped from somewhere else.
 - **Your own press is not taken for an agent's.** On a slow or busy computer
   the map could take a change you made on the page for an agent's work: it
   showed someone writing in that step and, with Follow on, went there. It knows

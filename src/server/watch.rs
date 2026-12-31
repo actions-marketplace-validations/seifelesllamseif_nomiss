@@ -17,7 +17,8 @@ const POLL: Duration = Duration::from_millis(300);
 /// is seen by neither; compare the text if a file system that coarse ever matters.
 type Stamp = Option<(u64, Option<SystemTime>)>;
 /// How this server left each file it wrote for its page.
-static OWN: Mutex<BTreeMap<PathBuf, Stamp>> = Mutex::new(BTreeMap::new());
+/// ponytail: a list, searched from its start, with one line for each file the page wrote. A map of one more kind made the program a kilobyte larger.
+static OWN: Mutex<Vec<(PathBuf, Stamp)>> = Mutex::new(Vec::new());
 /// Step id to when its map file last changed, by anyone but this page.
 pub static WRITTEN: Mutex<BTreeMap<String, u64>> = Mutex::new(BTreeMap::new());
 
@@ -33,7 +34,8 @@ pub fn changed() {
 pub fn own_write<T>(file: &Path, write: impl FnOnce() -> T) -> T {
     let mut own = OWN.lock().unwrap();
     let done = write();
-    own.insert(file.to_path_buf(), stamp(file));
+    own.retain(|(path, _)| path != file);
+    own.push((file.to_path_buf(), stamp(file)));
     done
 }
 
@@ -89,7 +91,7 @@ pub fn start(watched: Watched, clients: Clients) {
                 continue;
             }
             let differ: Vec<&PathBuf> = now.keys().chain(last.keys()).filter(|p| now.get(*p) != last.get(*p)).collect();
-            let theirs = differ.iter().filter(|p| own.get(**p) != Some(&now.get(**p).copied()));
+            let theirs = differ.iter().filter(|p| !own.iter().any(|(path, left)| path == **p && *left == now.get(**p).copied()));
             let steps: Vec<String> = theirs.filter_map(|p| p.strip_prefix(&watched.map).ok()?.to_str()?.strip_suffix(".md").map(String::from)).collect();
             drop(own);
             WRITTEN.lock().unwrap().extend(steps.into_iter().map(|id| (id, now_ms())));

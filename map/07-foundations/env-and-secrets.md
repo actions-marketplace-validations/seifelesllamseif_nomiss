@@ -60,3 +60,4 @@ No `.env` files. nomiss needs no variable to run. The ones it or its installers 
 - Still holds: only an import changed; no variable or secret was added.
 - Still holds: docs/usage.md counts a step more; no variable or secret was added.
 - Still holds: docs/usage.md says what Suggest a stack does; no variable or secret was added.
+- Still holds: docs/usage.md says how a question is answered; no variable or secret was added.

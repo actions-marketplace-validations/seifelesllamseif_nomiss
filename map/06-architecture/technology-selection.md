@@ -122,3 +122,4 @@ What would reopen this: the Windows program passing its size limit (2,324,992 of
 - Still holds: the focus after the list of languages is put back with what the browser has; no library was added.
 - Still holds: the mark of an added phase is one of the icons the page had, and a long name is cut by a class it had, one in Arabic too; no library was added, for the order in which Share sends and hears neither.
 - Still holds: the catalog of this step lists far more to build with, and a project with nothing built can have a stack suggested from it; what nomiss itself is built with did not change, and no library was added.
+- Still holds: the question's window, its answers and its sizes are made with what the page had; no library was added.

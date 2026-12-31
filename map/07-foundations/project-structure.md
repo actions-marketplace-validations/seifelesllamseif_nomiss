@@ -77,3 +77,4 @@ src/ by area, tests/ one file per area, blueprint/ and catalog/ one folder per p
 - Still holds: no file was added, for the list of languages neither.
 - Still holds: no file was added for the name of an added phase, the room it gets, the end it is cut at or the order in which Share sends and hears.
 - Still holds: skills/nomiss/ gained stack.md, in a folder that was there.
+- Still holds: no file was added for the question's window.
